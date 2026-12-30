@@ -56,6 +56,25 @@ const Art = (() => {
     return wrap(house + water + bridge + branch);
   }
 
+  /** 난징동루 보행가: 옥상에 누각이 있는 백화점, 세로 간판, 시계탑, 꼬마 관광열차 */
+  function street() {
+    const back = [[-196, 104, 30, .1], [-152, 86, 24, .12], [-118, 108, 34, .1], [-72, 94, 26, .12], [-34, 110, 30, .1], [404, 98, 28, .1], [440, 84, 22, .12], [470, 106, 34, .1], [512, 92, 26, .12], [548, 104, 34, .1], [196, 62, 26, .12], [232, 78, 24, .1]]
+      .map(([x, y, w, o]) => box(x, y, w, 138 - y, o)).join('');
+    const win = (x, y, cols, rows, dx, dy, w, h) => `<g fill="var(--day)" opacity=".5">${Array.from({ length: rows * cols }, (_, i) => `<rect x="${x + (i % cols) * dx}" y="${y + Math.floor(i / cols) * dy}" width="${w}" height="${h}" rx=".6"/>`).join('')}</g>`;
+    // 옥상에 누각이 있는 옛 백화점
+    const store = `<g ${W} opacity=".92"><rect x="22" y="74" width="80" height="64"/><rect x="18" y="70" width="88" height="4.500"/><rect x="26" y="64" width="72" height="6" opacity=".7"/><path d="M50 64V52h24v12h-4v-8h-4v8h-8v-8h-4v8zM46 52l5-5h22l5 5zM55 47v-9h14v9h-3v-6h-8v6zM52 38l10-9 10 9zM61.300 20h1.400v10h-1.400z"/></g>` + win(29, 80, 6, 4, 11.4, 11, 7, 6.500) + `<rect x="29" y="125" width="64" height="13" fill="var(--day)" opacity=".5" rx="1"/>`;
+    // 시계탑이 있는 모퉁이 건물
+    const clock = `<g ${W} opacity=".86"><path d="M292 138V86h28V56h26v30h34v52z"/><path d="M317 56l16-15 16 15zM332.300 30h1.400v12h-1.400z"/><rect x="288" y="82" width="32" height="4"/><rect x="346" y="82" width="38" height="4"/></g><circle cx="333" cy="68" r="7.500" fill="var(--day)" opacity=".55"/><path d="M333 63.500V68l3.200 2" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/>` + win(297, 92, 2, 3, 10.500, 13, 6.500, 8) + win(352, 92, 3, 3, 9.500, 13, 6, 8) + win(326, 92, 2, 3, 9, 13, 5.500, 8);
+    // 세로 간판
+    const sign = (x, y, w, h, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.500" ${W} opacity="${o}"/><g fill="var(--day)" opacity=".6">${Array.from({ length: Math.floor((h - 4) / 9) }, (_, i) => `<rect x="${x + 2.500}" y="${y + 4 + i * 9}" width="${w - 5}" height="5.500" rx="1"/>`).join('')}</g>`;
+    const mid = box(112, 88, 46, 50, .5) + box(160, 78, 40, 60, .38) + box(204, 92, 44, 46, .5) + box(250, 82, 38, 56, .38) + sign(107, 62, 11, 50, .95) + sign(154, 54, 11, 59, .95) + sign(199, 70, 11, 41, .95) + sign(246, 58, 11, 50, .95) + win(121, 95, 3, 2, 11, 13, 7, 7) + win(169, 86, 3, 3, 10, 12, 6, 6.500) + win(214, 99, 3, 2, 10.500, 13, 7, 7) + win(260, 90, 3, 3, 9, 12, 5.500, 6.500);
+    const ground = `<path ${W} opacity=".2" d="M-400 138h1200v38H-400z"/>` + [[-170, 148, 60], [-80, 160, 70], [30, 150, 50], [250, 164, 80], [330, 150, 50], [430, 160, 70], [520, 148, 60]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="1.600" rx=".8" ${W} opacity=".4"/>`).join('');
+    const lamp = x => `<g ${W} opacity=".85"><rect x="${x - .8}" y="112" width="1.600" height="34"/><path d="M${x - 6} 112h12v1.500h-12z"/><circle cx="${x - 6}" cy="109.500" r="2.600"/><circle cx="${x + 6}" cy="109.500" r="2.600"/><circle cx="${x}" cy="106.500" r="2.800"/></g>`;
+    const wheel = x => `<circle cx="${x}" cy="159" r="3.600" ${W}/><circle cx="${x}" cy="159" r="1.300" fill="var(--day)"/>`;
+    const train = `<g ${W} opacity=".96"><path d="M118 157v-20q0-3 3-3h48q3 0 3 3v20zM114 131h62l-4-4h-54z"/><path d="M178 157v-20q0-3 3-3h36q9 2 12 14v9zM175 131h50l-6-4h-41z"/><rect x="171" y="152" width="8" height="2.500"/></g><g fill="var(--day)" opacity=".6">${[122, 134, 146, 158, 183, 195].map(x => `<rect x="${x}" y="137" width="9" height="9" rx="1"/>`).join('')}<path d="M208 137h8q6 2 8 9h-16z"/></g>` + [128, 162, 187, 218].map(wheel).join('');
+    return wrap(back + mid + store + clock + ground + lamp(-60) + lamp(96) + lamp(278) + lamp(452) + train);
+  }
+
   /** 아침 정원과 집으로 가는 비행기 */
   function fly() {
     const cloud = (x, y, s, o) => `<path transform="translate(${x} ${y}) scale(${s})" ${W} opacity="${o}" d="M8 30a13 13 0 0 1 3-25A21 21 0 0 1 50 2a15 15 0 0 1 24 10 9.500 9.500 0 0 1-2 18z"/>`;
@@ -66,7 +85,7 @@ const Art = (() => {
     return wrap(cloud(-150, 34, .9, .2) + cloud(476, 8, .85, .2) + tree(-138, 120, 16, .5) + tree(-62, 130, 12, .7) + tree(446, 114, 13, .7) + tree(530, 112, 17, .5) + cloud(22, 14, .9, .2) + cloud(312, 26, 1, .24) + trail + plane + ground + tree(40, 118, 15, .62) + tree(78, 128, 11, .85) + tree(352, 112, 17, .62) + tree(316, 128, 10, .85));
   }
 
-  const scenes = { pudong: skyline, wuzhen: watertown, yuyuan: garden, plane: fly };
+  const scenes = { pudong: skyline, wuzhen: watertown, yuyuan: garden, nanjing: street, plane: fly };
   const P = {
     today: '<path d="M7 3v18"/><circle cx="7" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="M13.500 7H21M13.500 17H21"/>',
     map: '<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',

@@ -106,10 +106,10 @@
   /** 날이 바뀌면 오늘을 보고 있던 화면도 따라 넘어간다. 다른 날을 골라 보고 있었으면 그대로 둔다 */
   function syncDay() {
     const s = status(), i = s.phase === 'trip' ? T.days.indexOf(s.today) : -1;
-    if (i < 0 || i === ui.now) return;
+    if (i < 0 || i === ui.now) return s;
     if (ui.now == null || ui.day === ui.now) { ui.day = i; ui.open = null; }
     if (ui.now == null || ui.mapDay === ui.now) ui.mapDay = i;
-    ui.now = i;
+    ui.now = i; return s;
   }
 
   // ---- 공통 조각
@@ -152,13 +152,16 @@
     const todo = me() && main.todo ? main.todo.map(x => checkRow(main.id + ':' + x, esc(x))).join('') : '';
     // 다음 곳까지 걸리는 시간을 빼서 언제 나서야 하는지 알려 준다. 5분 단위로 이르게 잡는다
     const mv = !tomorrow && next && next.day === day && next.move, how = mv ? `${esc(mv.by)} ${dur(mv.min)}` : '';
-    const leave = mv && !/투어/.test(mv.by) ? clock(hhmm(Math.floor((mins(next.t) - mv.min) / 5) * 5)) : '';
+    const goAt = s => clock(hhmm(Math.floor((mins(s.t) - s.move.min) / 5) * 5)), leave = mv && !/투어/.test(mv.by) ? goAt(next) : '';
+    // 호텔 조식이 없으면 대신 갈 식당(or)을 한 줄로 알려 준다
+    const alt = main.or && stopsOf(main.day).find(s => s.id === main.or && !s.skip && until(s) > t), ap = alt && place(alt.place);
     // 다음 곳에 차로 가면 그곳 카드를 따로 낸다. 지금 있는 곳의 주소를 기사님께 보여 드리면 제자리로 온다
     const np = !isNext && mv && /택시| 차$/.test(mv.by) ? place(next.place) : null, onTour = !isNext && main.move && /투어/.test(main.move.by);
     const show = (id, q) => btn('taxi', 'taxi', `기사님께 보여주기${q ? `<small>${esc(q.short || q.name)}</small>` : ''}`, '', `data-place="${id}"`);
     return `<div class="now"><div class="tag"><span>${tomorrow ? '내일 첫 일정' : isNext ? '다음 일정' : '지금'}</span><span class="num">${isNext && left < 600 ? `${dur(left)} 뒤` : ''}</span></div><div class="body">
       <p class="when">${span(main)}</p><h2>${esc(main.title)}</h2><p class="say">${esc(main.say)}</p>${isNext && how ? `<p class="when">가는 길: ${how}</p>` : ''}${off ? `<p class="when">내릴 곳: ${esc(off.name)}</p>` : ''}${d ? `<p class="when">${d}</p>` : ''}${todo}
       <div class="btns">${p ? btn('goto', 'map', '지도에서 보기', 'main', `data-place="${riding ? main.to : main.place}"`) + (onTour ? '' : show(off ? main.to : main.place, off || (np && p))) : ''}${g ? btn('read', 'story', me() ? '해설' : '이야기 읽기', '', `data-id="${g.id}"`) : ''}</div>
+      ${ap ? `<p class="nextline">${esc(alt.label)} <b>${esc(alt.title)}</b><br><span class="num">${goAt(alt)}에 나섭니다. ${esc(alt.move.by)} ${dur(alt.move.min)}</span></p><div class="btns">${btn('goto', 'map', `지도에서 보기<small>${esc(ap.name)}</small>`, '', `data-place="${alt.place}"`)}</div>` : ''}
       ${!isNext && next ? `<p class="nextline">다음은 <b>${next.day !== day ? '내일 ' : ''}${clock(next.t)} ${esc(next.title)}</b>${leave ? `<br><span class="num">${leave}에 나섭니다. ${how}</span>` : ''}</p>${np ? `<div class="btns">${show(next.place, np)}</div>` : ''}` : ''}</div></div>`;
   }
 
@@ -178,12 +181,11 @@
     }
     const mv = nextStop && nextStop.move ? `<span class="mv">${esc(nextStop.move.by)} ${dur(nextStop.move.min)}</span>` : '';
     return `<li class="${cls}" id="s-${s.id}"><span class="dot"></span><button class="row" data-act="open" data-id="${s.id}" aria-expanded="${open}">
-      <span class="time">${span(s)}${s.opt ? '<span class="chip gray">여유 있으면</span>' : ''}${s.skip ? '<span class="chip gray">건너뜀</span>' : ''}${s.fixed && me() ? '<span class="chip warn">시간 고정</span>' : ''}</span><span class="title" style="display:block">${esc(s.title)}</span><span class="say" style="display:block">${esc(s.say)}</span></button>${more}${mv}</li>`;
+      <span class="time">${span(s)}${s.opt ? `<span class="chip gray">${esc(s.label || '여유 있으면')}</span>` : ''}${s.skip ? '<span class="chip gray">건너뜀</span>' : ''}${s.fixed && me() ? '<span class="chip warn">시간 고정</span>' : ''}</span><span class="title" style="display:block">${esc(s.title)}</span><span class="say" style="display:block">${esc(s.say)}</span></button>${more}${mv}</li>`;
   }
 
   function renderToday() {
-    syncDay();
-    const d = T.days[ui.day], st = status(), list = stopsOf(d), v = $('#v-today');
+    const st = syncDay(), d = T.days[ui.day], list = stopsOf(d), v = $('#v-today');
     // 새로 그려도 누르던 단추에 초점이 남게 한다. 안 그러면 화면 낭독기가 1분마다 맨 위로 돌아간다
     const f = document.activeElement, keep = v.contains(f) && f.dataset.act ? '#v-today ' + Object.entries(f.dataset).map(([k, x]) => `[data-${k}="${CSS.escape(x)}"]`).join('') : '';
     if (keep) queueMicrotask(() => { const e = $(keep); if (e) e.focus({ preventScroll: true }); });
