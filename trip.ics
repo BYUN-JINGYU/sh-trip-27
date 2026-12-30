@@ -20,53 +20,24 @@ DESCRIPTION:여권 3개 확인
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:hotel2@sh27
-DTSTAMP:20261229T000000Z
-DTSTART;VALUE=DATE:20270102
-DTEND;VALUE=DATE:20270103
-SUMMARY:[상하이] 마지막 밤 호텔 정하기 (3월 27일 1박)
-DESCRIPTION:3박을 모두 그랜드 센트럴로 예약했으면 새로 
- 잡지 않습니다. 내 폰은 준비 화면의 호텔에서\, 부모
- 님 폰은 설정에서 마지막 밤을 '그랜드 센트럴에서 하
- 루 더'로 바꾸면 일정이 맞게 바뀝니다. 다만 3월 28일 
- 아침에 황푸 하프마라톤이 잡혀 있어 호텔 둘레 길이 
- 막힐 수 있습니다. 하룻밤을 무료로 뺄 수 있으면 공항
-  쪽이 마음 편합니다. 2박만 예약했으면 트립닷컴에서 
- 로열 인터내셔널 호텔(上海皇廷国际大酒店\, 绣川路998
- 号)의 방 두 개를 잡습니다. 부모님 방은 침대가 두 개
- 인 디럭스룸에 조식 2인\, 내 방은 디럭스 더블룸에 조
- 식 1인으로 고릅니다. 12월 30일에 499위안과 452위안\, 모
- 두 951위안이었습니다. 3월 27일 오후 6시 전까지 무료로
-  취소됩니다. 합계가 1\,200위안을 넘으면 로열 가든 호
- 텔(皇廷花园酒店\, 1\,376위안)이 낫습니다. 이름이 비슷
- 하니 주소를 꼭 봅니다.\nhttps://kr.trip.com/hotels/detail/?hote
- lId=436263&checkIn=2027-03-27&checkOut=2027-03-28&adult=3&children=0&crn
- =2&curr=CNY
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:PT9H
-DESCRIPTION:마지막 밤 호텔 정하기 (3월 27일 1박)
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:hotel1@sh27
 DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270102
 DTEND;VALUE=DATE:20270103
 SUMMARY:[상하이] 그랜드 센트럴 예약 내용 확인
 DESCRIPTION:예약 확인서에서 다섯 가지를 봅니다. ① 주소
- 가 九江路505号인지 ② 날짜가 3월 25일부터 며칠인지 
- ③ 손님이 어른 3명으로 적혀 있는지 ④ 방 이름이 슈
- 페리어 더블룸(코트야드룸)이면 추가 침대가 안 들어
- 가니 디럭스 트윈룸으로 바꿀 것 ⑤ 조식이 몇 명분인
- 지와 취소 마감일. 이 호텔은 모든 방이 어른 2명까지
- 라\, 세 명이 한 방에 자려면 추가 침대(하룻밤 320위안)
- 를 미리 부탁해야 합니다. 아직 예약하지 않았으면 디
- 럭스 트윈룸에 조식을 넣어 잡습니다. 12월 30일에 2박 2
- \,378위안이었고 3월 24일 전까지 무료로 취소됩니다.\nht
- tps://www.booking.com/hotel/cn/grand-central-shanghai.ko.html?checkin=20
- 27-03-25&checkout=2027-03-27&group_adults=2&no_rooms=1&group_children=0&
- selected_currency=CNY
+ 가 九江路505号인지 ② 날짜가 3월 25일부터 28일까지 3
+ 박인지 ③ 손님이 어른 3명으로 적혀 있는지 ④ 방 이
+ 름이 슈페리어 더블룸(코트야드룸)이면 추가 침대가 
+ 안 들어가니 디럭스 트윈룸으로 바꿀 것 ⑤ 조식이 몇 
+ 명분인지와 취소 마감일. 이 호텔은 모든 방이 어른 2
+ 명까지라\, 세 명이 한 방에 자려면 추가 침대(하룻밤 3
+ 20위안)를 미리 부탁해야 합니다. 아직 예약하지 않았
+ 으면 디럭스 트윈룸에 조식을 넣어 잡습니다. 12월 30일
+ 에 3박 3\,567위안이었고 3월 24일 전까지 무료로 취소됩
+ 니다.\nhttps://www.booking.com/hotel/cn/grand-central-shanghai.ko.html
+ ?checkin=2027-03-25&checkout=2027-03-28&group_adults=2&no_rooms=1&group_
+ children=0&selected_currency=CNY
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -81,36 +52,15 @@ DTEND;VALUE=DATE:20270107
 SUMMARY:[상하이] 그랜드 센트럴에 추가 침대 부탁하기
 DESCRIPTION:아래 중국어 글을 예약 사이트의 호텔 문의로 
  보냅니다. 【 】 안은 예약할 때 쓴 영문 이름\, 예약번
- 호\, 방 이름으로 바꿉니다. 3박을 예약했으면 27일을 28
- 일로 고칩니다. 추가 침대가 된다는 답은 화면을 캡처
- 해 둡니다. 안 된다고 하면 방을 디럭스 트윈룸으로 바
- 꾸거나 방 두 개로 잡습니다. 은행으로 송금하라는 연
- 락이 오면 보내지 말고 호텔 대표 번호 +86 21-5353-8888로 
- 확인합니다.
+ 호\, 방 이름으로 바꿉니다. 추가 침대가 된다는 답은 
+ 화면을 캡처해 둡니다. 안 된다고 하면 방을 디럭스 트
+ 윈룸으로 바꾸거나 방 두 개로 잡습니다. 은행으로 송
+ 금하라는 연락이 오면 보내지 말고 호텔 대표 번호 +86 
+ 21-5353-8888로 확인합니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
 DESCRIPTION:그랜드 센트럴에 추가 침대 부탁하기
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:lastask@sh27
-DTSTAMP:20261229T000000Z
-DTSTART;VALUE=DATE:20270106
-DTEND;VALUE=DATE:20270107
-SUMMARY:[상하이] 마지막 호텔에 물어보기
-DESCRIPTION:아래 중국어 글을 트립닷컴 예약 화면의 호텔 
- 문의로 보냅니다. 【 】 안은 예약할 때 쓴 영문 이름
- 과 예약번호로 바꿉니다. 차가 로비 앞까지 못 들어온
- 다고 하거나 두 방을 같은 층에 줄 수 없다고 하면 로
- 열 가든 호텔로 바꿉니다. 세 명이 쓰는 가족실이 조식
- 을 넣어 700위안보다 싸면 방 하나로 줄여도 좋습니다. 
- 공항 셔틀이 없어 아침 9시 6인승 차도 함께 부탁합니
- 다.
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:PT9H
-DESCRIPTION:마지막 호텔에 물어보기
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -238,10 +188,8 @@ DTEND;VALUE=DATE:20270226
 SUMMARY:[상하이] 호텔 가격 다시 비교
 DESCRIPTION:같은 방이 싸졌으면 새로 예약한 뒤\, 먼저 한 
  예약을 무료 취소 날짜 안에 취소합니다. 12월 30일에 
- 본 조건으로는 그랜드 센트럴이 3월 24일 전\, 로열 인
- 터내셔널이 3월 27일 오후 6시 전\, 로열 가든이 3월 25일
-  밤까지입니다. 내 예약 확인서에 적힌 날짜가 먼저입
- 니다.
+ 본 조건으로는 3월 24일 전까지 무료로 취소됩니다. 내 
+ 예약 확인서에 적힌 날짜가 먼저입니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -304,9 +252,7 @@ SUMMARY:[상하이] 세 사람 폰에 여행 앱 넣기
 DESCRIPTION:홈 화면에 추가한 뒤 그 아이콘으로 한 번 열
  고\, 내 위치를 눌러 허용합니다. 비행기 모드로 바꾸
  고 밖에 나가 일정\, 지도\, 파란 점이 나오는지 시험합
- 니다. 내 위치 보내기도 서로 한 번씩 해 봅니다. 마지
- 막 밤 호텔을 세 폰 모두 똑같이 고릅니다. 내 폰은 준
- 비 화면의 호텔에서\, 부모님 폰은 설정에서 고릅니다.
+ 니다. 내 위치 보내기도 서로 한 번씩 해 봅니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -352,6 +298,28 @@ DESCRIPTION:공항 픽업 예약
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:dropoff@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:[상하이] 일요일 아침 공항 가는 차 예약
+DESCRIPTION:KKday의 공항 샌딩에서 3월 28일 아침 8시\, 그랜
+ 드 센트럴에서 푸동공항\, 어른 3명을 고릅니다. 12월 30
+ 일에 7인승이 41\,138원이었고 26일 밤 11시 59분까지 무료
+ 로 취소됩니다. 그날 아침 하프마라톤이 잡혀 있어 큰 
+ 차를 미리 잡아 두는 편이 낫습니다. 출발지 주소가 505
+  Jiu Jiang Lu(九江路505号)인지 보고\, 요청 칸에 아래 중
+ 국어 글을 적습니다. 가방이 24인치보다 크면 크기도 
+ 적습니다.\nhttps://www.kkday.com/ko/trans/airport_transfer/vehicle_l
+ ist?type=A-PL-02&airport_oid=24&go_datetime=2027-03-28%2008%3A00%3A00&lo
+ cation_oid=44179&passenger%5Badult_qty%5D=3&passenger%5Bchild_qty%5D=0
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:일요일 아침 공항 가는 차 예약
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:cruise@sh27
 DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270308
@@ -377,14 +345,14 @@ DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270316
 DTEND;VALUE=DATE:20270317
 SUMMARY:[상하이] 불가리 바에 자리 묻기
-DESCRIPTION:토요일 낮에 공원 대신 넣을 수 있는 선택 일
- 정입니다. 어머니께 먼저 여쭤보고\, 가시겠다고 하면 
- 아래 글을 shanghai@bulgarihotels.com으로 보냅니다. 【 】 안
- 은 영문 이름과 전화번호로 바꿉니다. 공식 안내 페이
- 지의 예약 문의(预约查询) 칸에서도 3월 27일 14:00\, 어
- 른 3명을 고를 수 있습니다. 최소 주문이 부담되면 공
- 원에 그대로 갑니다.\nhttps://www.bulgarihotels.com/zh-CN/shangha
- i/dining/the-bvlgari-bar
+DESCRIPTION:토요일 저녁을 먹은 뒤에 넣는 선택 일정입니
+ 다. 어머니께 먼저 여쭤보고\, 가시겠다고 하면 아래 
+ 글을 shanghai@bulgarihotels.com으로 보냅니다. 【 】 안은 영
+ 문 이름과 전화번호로 바꿉니다. 공식 안내 페이지의 
+ 예약 문의(预约查询) 칸에서도 날짜와 시각\, 사람 수
+ 를 고를 수 있습니다. 최소 주문이 부담되면 가지 않고
+  호텔로 바로 돌아옵니다.\nhttps://www.bulgarihotels.com/zh-CN/
+ shanghai/dining/the-bvlgari-bar
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -410,18 +378,17 @@ UID:tables@sh27
 DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270316
-SUMMARY:[상하이] 식당 예약
+SUMMARY:[상하이] 식당 예약과 일요일 차 타는 곳 묻기
 DESCRIPTION:식당 전화는 대부분 중국어로만 받습니다. 아
  래 글을 그랜드 센트럴에 예약 사이트의 문의로 보내 
  예약을 부탁합니다. 【 】 안은 예약할 때 쓴 영문 이
- 름과 예약번호로 바꿉니다. 가방 보관과 6인승 차도 함
- 께 부탁합니다. 3박 모두 그랜드 센트럴이면 2번과 3번
- 을 지우고\, 마지막 호텔을 다른 곳으로 정했으면 글 
- 끝의 주소를 바꿉니다.
+ 름과 예약번호로 바꿉니다. 일요일 아침에 차를 탈 문
+ 과 길을 막는 시간\, 점도덕이 문을 여는지도 함께 묻
+ 습니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
-DESCRIPTION:식당 예약
+DESCRIPTION:식당 예약과 일요일 차 타는 곳 묻기
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -469,8 +436,10 @@ DESCRIPTION:목요일 저녁에 비바람이 세다는 예보면 오늘
  그대로 가고\, 큰비나 강풍 예보면 오늘 오후 5시까지 
  취소합니다. 무료 취소는 저녁 6시에 끝나는데 어느 나
  라 시각인지 적혀 있지 않아 한 시간 넘게 여유를 둡니
- 다. 투어를 토요일로 미루면 가방을 옮기는 날과 겹치
- 니 미루지 않습니다.
+ 다. 토요일이 맑으면 투어를 토요일로 다시 잡고\, 금
+ 요일에는 박물관과 공원에 갑니다. 이때는 식당 예약
+ 도 함께 바꿉니다. 토요일 밤 10시에 돌아와 일요일 아
+ 침 8시에 떠나니 가방은 미리 싸 둡니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT10M
@@ -482,16 +451,18 @@ UID:citybus@sh27
 DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270322
 DTEND;VALUE=DATE:20270323
-SUMMARY:[상하이] 2층 버스 노선 확인
+SUMMARY:[상하이] 2층 버스 노선과 점도덕 확인
 DESCRIPTION:표는 미리 사지 않고 정류장에서 삽니다. 한 
  사람 60위안입니다. 공식 안내에서 1번(旅游1线)이 南京
- 路步行街 정류장에 서는지\, 운행 시간(09:00~19:00)이 그
- 대로인지 봅니다. 현금 180위안을 따로 챙겨 둡니다.\nht
- tps://www.meet-in-shanghai.net/kr/sightseeing-bus/
+ 路步行街와 大韩民国临时政府旧址 정류장에 서는지\, 
+ 운행 시간(09:00~19:00)이 그대로인지 봅니다. 고덕지도에
+ 서 点都德（中海环宇荟店）를 찾아 문을 여는지도 봅
+ 니다. 현금 180위안을 따로 챙겨 둡니다.\nhttps://www.meet-i
+ n-shanghai.net/kr/sightseeing-bus/
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
-DESCRIPTION:2층 버스 노선 확인
+DESCRIPTION:2층 버스 노선과 점도덕 확인
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -503,8 +474,8 @@ SUMMARY:[상하이] 그랜드 센트럴에 도착 시각 알리기
 DESCRIPTION:3월 25일 낮 12시 반쯤 도착해 가방을 먼저 맡기
  겠다고 적고 이른 체크인을 부탁합니다. 체크인은 오
  후 2시부터입니다. 추가 침대가 확정됐는지 한 번 더 
- 적습니다. 식당 예약\, 27일 가방 보관\, 6인승 차에 아
- 직 답이 없으면 다시 묻습니다.
+ 적습니다. 식당 예약과 일요일 아침 차 타는 문에 아직
+  답이 없으면 다시 묻습니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -518,13 +489,11 @@ DTSTART:20270322T110000Z
 DTEND:20270322T113000Z
 SUMMARY:[상하이] 취소할 수 있는 마지막 날 보기
 DESCRIPTION:무료로 취소되는 마지막 시각을 예약 확인서
- 와 맞춰 봅니다. 공항 픽업이 23일 밤 11시 59분\, 그랜드
-  센트럴이 23일 밤이나 24일 저녁(예약 사이트마다 다름
- )\, 유람선이 24일 한국 시각 오전 10시\, 우전 투어가 24
- 일 저녁 6시\, 로열 인터내셔널이 27일 오후 6시입니다. 
- 로열 가든으로 바꿨으면 25일 밤입니다. 마지막 호텔은
-  트립닷컴에서 최근 후기도 봅니다. 춥다거나 냄새난
- 다는 글이 이어지면 다른 호텔로 바꿉니다.
+ 와 맞춰 봅니다. 공항에서 타는 픽업이 23일 밤 11시 59
+ 분\, 그랜드 센트럴이 23일 밤이나 24일 저녁(예약 사이
+ 트마다 다름)\, 유람선이 24일 한국 시각 오전 10시\, 우
+ 전 투어가 24일 저녁 6시\, 일요일에 공항 가는 차가 26
+ 일 밤 11시 59분입니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT10M
@@ -563,15 +532,39 @@ DESCRIPTION:중국 입국카드 세 사람 것 쓰기
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:marathon@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:[상하이] 하프마라톤으로 막히는 길 확인
+DESCRIPTION:3월 28일 아침에 황푸 하프마라톤이 잡혀 있습
+ 니다. 대회 달력에 나온 날짜이고 공식 발표는 아직 없
+ 습니다. 2026년에는 대회 나흘 전에 막는 길을 알렸습니
+ 다. 그때는 호텔 북쪽 주장루(九江路)를 아침 6시 45분
+ 부터 10시 30분까지 막았고\, 남쪽 한커우루(汉口路)는 
+ 와이탄 쪽만 아침 8시까지 막았습니다. 호텔 앞 구간은
+  목록에 없었습니다. 黄浦半程马拉松 交通管制 2027로 
+ 찾아 호텔 앞 한커우루가 이번에도 목록에서 빠져 있
+ 는지 봅니다. 목록에 있으면 프런트에 물어 차 타는 곳
+ 을 다시 정합니다. 대회가 없으면 북쪽 정문에서 타도 
+ 됩니다. 아래 주소는 2026년 안내입니다.\nhttps://www.jfdail
+ y.com/sgh/detail?id=1725456
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:하프마라톤으로 막히는 길 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:papers@sh27
 DTSTAMP:20261229T000000Z
 DTSTART:20270324T110000Z
 DTEND:20270324T113000Z
 SUMMARY:[상하이] 서류 뽑고 가방 살피기
 DESCRIPTION:항공권\, 호텔\, 투어 예약 확인서를 세 부씩 
- 뽑습니다. 두 호텔의 택시 카드 화면은 캡처해 부모님 
- 사진첩에도 넣어 둡니다. 감기약\, 육포\, 과일은 빼고 
- 보조배터리는 들고 탈 가방에 넣습니다.
+ 뽑습니다. 호텔 택시 카드 화면은 캡처해 부모님 사진
+ 첩에도 넣어 둡니다. 감기약\, 육포\, 과일은 빼고 보조
+ 배터리는 들고 탈 가방에 넣습니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT10M
@@ -581,13 +574,14 @@ END:VEVENT
 BEGIN:VEVENT
 UID:taxi@sh27
 DTSTAMP:20261229T000000Z
-DTSTART:20270327T113000Z
-DTEND:20270327T120000Z
+DTSTART:20270327T083000Z
+DTEND:20270327T090000Z
 SUMMARY:[상하이] 공항 가는 차 다시 확인
-DESCRIPTION:프런트에 내일 아침 9시(그랜드 센트럴에서 떠
- 나면 8시) 푸동공항 2터미널로 가는 6인승 차가 잡혔는
- 지 묻습니다. 안 잡혔으면 바로 부탁합니다. 중국어로 
- 보여주기의 호텔 카드에 문장이 있습니다.
+DESCRIPTION:프런트에 부탁해 예약한 차의 기사님께 전화
+ 합니다. 내일 아침 8시에 남쪽 한커우루(汉口路) 문에
+ 서 타겠다고 전합니다. 차를 예약하지 않았으면 지금 6
+ 인승 차를 부탁합니다. 중국어로 보여주기의 호텔 카
+ 드에 문장이 있습니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT10M
@@ -597,8 +591,8 @@ END:VEVENT
 BEGIN:VEVENT
 UID:leave@sh27
 DTSTAMP:20261229T000000Z
-DTSTART:20270327T233000Z
-DTEND:20270328T000000Z
+DTSTART:20270327T232000Z
+DTEND:20270327T235000Z
 SUMMARY:[상하이] 돌아올 가방 살피기
 DESCRIPTION:라이터는 버리고 보조배터리는 들고 탈 가방
  에 넣습니다. 맡긴 보증금을 돌려받습니다. 소시지나 
