@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>상하이 봄 여행</title>
+<meta name="claude:search" content="부모님과 함께 가는 3박 4일 상하이 여행 안내 앱. 날짜별 일정, 호텔, 오프라인 지도, 관광지 해설, 중국어 카드, 준비물 목록을 한곳에서 본다. 부모님용 큰 글씨 화면과 안내자용 화면이 있고, 일정은 지하철 노선도처럼 이어진다. 여행 일정표, 가이드북, 효도여행 앱이라고도 부른다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="부모님과 함께 가는 상하이 3박 4일 일정, 지도, 해설">
+<meta name="robots" content="noindex,nofollow">
+<meta name="app-mode" content="pwa">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0c5561">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="상하이 여행">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="main">
+  <section id="v-today" class="view" aria-label="오늘 일정"></section>
+  <section id="v-map" class="view" aria-label="지도" hidden>
+    <canvas id="map" aria-label="오프라인 지도. 두 손가락으로 확대하고 한 손가락으로 움직입니다."></canvas>
+    <div id="map-days" class="chips" role="group" aria-label="날짜별로 보기"></div>
+    <div id="map-btns"></div>
+    <div id="map-card" hidden></div>
+    <a id="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </section>
+  <section id="v-guide" class="view" aria-label="관광지 해설" hidden></section>
+  <section id="v-prep" class="view" aria-label="여행 준비" hidden></section>
+  <section id="v-help" class="view" aria-label="도움" hidden></section>
+</main>
+<nav id="tabs" aria-label="메뉴"></nav>
+<dialog id="sheet" tabindex="-1"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">이 여행 앱은 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
+<script src="js/map.js"></script>
+<script src="js/art.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

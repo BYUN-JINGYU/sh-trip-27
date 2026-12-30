@@ -1,0 +1,613 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//sh27//trip//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:상하이 여행 준비
+BEGIN:VEVENT
+UID:passport@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[상하이] 여권 3개 확인
+DESCRIPTION:긴급여권이 아닌 일반여권인지\, 만료일이 2027
+ 년 9월 28일 이후인지 봅니다. 모자라면 재발급하고 항
+ 공권에 넣은 여권 정보도 고칩니다.\nhttps://kr.china-embass
+ y.gov.cn/kor/lsfw/lszj/202612/t20261209_12075687.htm
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:여권 3개 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hotel2@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[상하이] 마지막 밤 호텔 정하기 (3월 27일 1박)
+DESCRIPTION:3박을 모두 그랜드 센트럴로 예약했으면 새로 
+ 잡지 않습니다. 내 폰은 준비 화면의 호텔에서\, 부모
+ 님 폰은 설정에서 마지막 밤을 '그랜드 센트럴에서 하
+ 루 더'로 바꾸면 일정이 맞게 바뀝니다. 다만 3월 28일 
+ 아침에 황푸 하프마라톤이 잡혀 있어 호텔 둘레 길이 
+ 막힐 수 있습니다. 하룻밤을 무료로 뺄 수 있으면 공항
+  쪽이 마음 편합니다. 2박만 예약했으면 트립닷컴에서 
+ 로열 인터내셔널 호텔(上海皇廷国际大酒店\, 绣川路998
+ 号)의 방 두 개를 잡습니다. 부모님 방은 침대가 두 개
+ 인 디럭스룸에 조식 2인\, 내 방은 디럭스 더블룸에 조
+ 식 1인으로 고릅니다. 12월 30일에 499위안과 452위안\, 모
+ 두 951위안이었습니다. 3월 27일 오후 6시 전까지 무료로
+  취소됩니다. 합계가 1\,200위안을 넘으면 로열 가든 호
+ 텔(皇廷花园酒店\, 1\,376위안)이 낫습니다. 이름이 비슷
+ 하니 주소를 꼭 봅니다.\nhttps://kr.trip.com/hotels/detail/?hote
+ lId=436263&checkIn=2027-03-27&checkOut=2027-03-28&adult=3&children=0&crn
+ =2&curr=CNY
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:마지막 밤 호텔 정하기 (3월 27일 1박)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hotel1@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[상하이] 그랜드 센트럴 예약 내용 확인
+DESCRIPTION:예약 확인서에서 다섯 가지를 봅니다. ① 주소
+ 가 九江路505号인지 ② 날짜가 3월 25일부터 며칠인지 
+ ③ 손님이 어른 3명으로 적혀 있는지 ④ 방 이름이 슈
+ 페리어 더블룸(코트야드룸)이면 추가 침대가 안 들어
+ 가니 디럭스 트윈룸으로 바꿀 것 ⑤ 조식이 몇 명분인
+ 지와 취소 마감일. 이 호텔은 모든 방이 어른 2명까지
+ 라\, 세 명이 한 방에 자려면 추가 침대(하룻밤 320위안)
+ 를 미리 부탁해야 합니다. 아직 예약하지 않았으면 디
+ 럭스 트윈룸에 조식을 넣어 잡습니다. 12월 30일에 2박 2
+ \,378위안이었고 3월 24일 전까지 무료로 취소됩니다.\nht
+ tps://www.booking.com/hotel/cn/grand-central-shanghai.ko.html?checkin=20
+ 27-03-25&checkout=2027-03-27&group_adults=2&no_rooms=1&group_children=0&
+ selected_currency=CNY
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:그랜드 센트럴 예약 내용 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hotelask@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:[상하이] 그랜드 센트럴에 추가 침대 부탁하기
+DESCRIPTION:아래 중국어 글을 예약 사이트의 호텔 문의로 
+ 보냅니다. 【 】 안은 예약할 때 쓴 영문 이름\, 예약번
+ 호\, 방 이름으로 바꿉니다. 3박을 예약했으면 27일을 28
+ 일로 고칩니다. 추가 침대가 된다는 답은 화면을 캡처
+ 해 둡니다. 안 된다고 하면 방을 디럭스 트윈룸으로 바
+ 꾸거나 방 두 개로 잡습니다. 은행으로 송금하라는 연
+ 락이 오면 보내지 말고 호텔 대표 번호 +86 21-5353-8888로 
+ 확인합니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:그랜드 센트럴에 추가 침대 부탁하기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lastask@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:[상하이] 마지막 호텔에 물어보기
+DESCRIPTION:아래 중국어 글을 트립닷컴 예약 화면의 호텔 
+ 문의로 보냅니다. 【 】 안은 예약할 때 쓴 영문 이름
+ 과 예약번호로 바꿉니다. 차가 로비 앞까지 못 들어온
+ 다고 하거나 두 방을 같은 층에 줄 수 없다고 하면 로
+ 열 가든 호텔로 바꿉니다. 세 명이 쓰는 가족실이 조식
+ 을 넣어 700위안보다 싸면 방 하나로 줄여도 좋습니다. 
+ 공항 셔틀이 없어 아침 9시 6인승 차도 함께 부탁합니
+ 다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:마지막 호텔에 물어보기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tour@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:[상하이] 우전 투어 예약
+DESCRIPTION:트립닷컴에서 3월 26일(금)\, 어른 3명을 골라 
+ 합계가 21만 원대인지 봅니다. 2만~3만 원대로 보이는 
+ 값은 유아 요금입니다. 예약한 뒤 판매자에게 최소 출
+ 발 인원과 3월 26일 출발이 확정인지 물어 답을 남겨 둡
+ 니다. 3월 24일 저녁 6시까지 무료로 취소됩니다.\nhttps:/
+ /kr.trip.com/things-to-do/detail/104734241/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:우전 투어 예약
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:keseat@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[상하이] 대한항공 좌석 지정
+DESCRIPTION:부모님은 가운데 붙은 9E와 9F로 잡습니다. 없
+ 으면 7열이나 11열의 E와 F입니다. 나는 바로 앞이나 뒤 
+ D\, G로 갑니다.\nhttps://www.koreanair.com/contents/booking/addition
+ al-service/seat-selection/advance-seat-selection?hl=en
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:대한항공 좌석 지정
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ask@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[상하이] 부모님께 여쭤보기
+DESCRIPTION:알레르기\, 드시는 약\, 한 시간쯤 이어 걸으실
+  수 있는지\, 생년월일을 확인합니다. 만 60세가 넘으면
+  예원과 상하이타워 표가 쌉니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:부모님께 여쭤보기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kecall@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:[상하이] 대한항공에 두 가지 묻기
+DESCRIPTION:1588-2001로 전화합니다. 마일리지 프레스티지 
+ 승객이 라운지를 쓸 수 있는지\, 날짜를 바꾸거나 취소
+ 하면 수수료가 얼마인지 묻습니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:대한항공에 두 가지 묻기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pay@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:[상하이] 알리페이와 카드 준비
+DESCRIPTION:내 폰에 알리페이를 깔고 여권 인증과 카드 2
+ 장 등록을 마칩니다. 부모님도 해외에서 비접촉으로 
+ 결제되는 카드를 한 장씩 준비합니다.\nhttps://kr.trip.com/
+ blog/alipay-kr-tutorial
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:알리페이와 카드 준비
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:toicn@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:[상하이] 새벽에 인천공항 가는 방법 정하기
+DESCRIPTION:6시 10분까지 2터미널에 갑니다. 서울역에서 공
+ 항철도 첫차(5시 20분)를 타면 6시 26분쯤 닿습니다. 더 
+ 일찍 가려면 공항버스 첫차를 보거나 차를 가져갑니다
+ . 2터미널 예약 주차장은 2월 8일부터 예약되고 나흘에 
+ 최대 36\,000원입니다. 돌아올 때는 1터미널에 내립니다.
+  부모님은 1터미널에 앉아 계시고\, 혼자 공항철도로 6
+ 분 가서 차를 가져오면 편합니다.\nhttps://www.airport.kr/ap_
+ ko/958/subview.do
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:새벽에 인천공항 가는 방법 정하기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:medicine@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:[상하이] 약 확인
+DESCRIPTION:감기약 가운데 판콜에스\, 모드콜\, 슈도펜정\,
+  코푸정은 중국에 가져가면 안 되는 성분이 들어 있습
+ 니다. 드시는 처방약은 병원에서 영문 처방전을 받습
+ 니다.\nhttps://overseas.mofa.go.kr/cn-shanghai-ko/brd/m_560/view.do?se
+ q=1346606&page=1
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:약 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:recheck@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:[상하이] 호텔 가격 다시 비교
+DESCRIPTION:같은 방이 싸졌으면 새로 예약한 뒤\, 먼저 한 
+ 예약을 무료 취소 날짜 안에 취소합니다. 12월 30일에 
+ 본 조건으로는 그랜드 센트럴이 3월 24일 전\, 로열 인
+ 터내셔널이 3월 27일 오후 6시 전\, 로열 가든이 3월 25일
+  밤까지입니다. 내 예약 확인서에 적힌 날짜가 먼저입
+ 니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:호텔 가격 다시 비교
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cqtime@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:[상하이] 돌아오는 비행기 시각 확인
+DESCRIPTION:9C8559가 12:50 그대로인지 봅니다. 3월 28일은 항
+ 공사 여름 시간표가 시작되는 날이라 바뀔 수 있습니
+ 다.\nhttps://flights.ch.com/flight-date/num-9C8559/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:돌아오는 비행기 시각 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shops@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:[상하이] 식당 영업 확인
+DESCRIPTION:고덕지도에서 일정에 넣은 식당의 최근 후기
+ 와 휴업 표시를 봅니다. 첫날 저녁 쑹허러우(松鹤楼面
+ 馆 BFC점)는 저녁 영업 시간을 찾지 못했으니 꼭 봅니다
+ . 저녁 6시 전에 닫으면 같은 쇼핑몰 북쪽 건물의 둥파
+ 다오(东發道茶冰廳)로 바꿉니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:식당 영업 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:meal@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:[상하이] 기내식 미리 고르기
+DESCRIPTION:대한항공 앱의 예약 조회에서 세 사람 것을 고
+ 릅니다. 무료입니다.\nhttps://www.koreanair.com/contents/booking/
+ additional-service/in-flight-meals
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:기내식 미리 고르기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:phones@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:[상하이] 세 사람 폰에 여행 앱 넣기
+DESCRIPTION:홈 화면에 추가한 뒤 그 아이콘으로 한 번 열
+ 고\, 내 위치를 눌러 허용합니다. 비행기 모드로 바꾸
+ 고 밖에 나가 일정\, 지도\, 파란 점이 나오는지 시험합
+ 니다. 내 위치 보내기도 서로 한 번씩 해 봅니다. 마지
+ 막 밤 호텔을 세 폰 모두 똑같이 고릅니다. 내 폰은 준
+ 비 화면의 호텔에서\, 부모님 폰은 설정에서 고릅니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:세 사람 폰에 여행 앱 넣기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:rules@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:[상하이] 제도가 바뀌었는지 확인
+DESCRIPTION:무비자 입국 공지와 보조배터리 규정 두 가지
+ 만 봅니다. 지금은 무비자가 2028년 12월 31일까지 정해
+ 져 있습니다.\nhttps://kr.china-embassy.gov.cn/kor/lsfw/lszj/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:제도가 바뀌었는지 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pickup@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:[상하이] 공항 픽업 예약
+DESCRIPTION:먼저 큰 가방 3개의 크기를 잽니다. 모두 24인
+ 치 이하면 KKday의 7인승(3명 41\,138원\, 90분 무료 대기)을
+  고르고\, 26인치면 클룩의 7인승(56\,900원\, 120분 무료 
+ 대기)을 고릅니다. KE883\, 푸동공항 1터미널\, 이름표 문
+ 구를 넣습니다. 도착지는 이름만 보고 고르지 말고 주
+ 소가 505 Jiu Jiang Lu(九江路505号)인지 봅니다. 허난과 쑤
+ 저우에도 이름이 같은 호텔이 있습니다. KKday는 3월 23
+ 일 밤 11시 59분까지 무료로 취소됩니다.\nhttps://www.kkday.
+ com/ko/trans/airport_transfer/vehicle_list?type=A-PL-01&airport_oid=24&g
+ o_datetime=2027-03-25%2010%3A05%3A00&location_oid=44179&passenger%5Badul
+ t_qty%5D=3&passenger%5Bchild_qty%5D=0
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:공항 픽업 예약
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cruise@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:[상하이] 밤 유람선 표 사기
+DESCRIPTION:마이리얼트립 3487393에서 3월 25일 저녁 7시 배\,
+  어른 3명을 고릅니다. 12월 30일 값은 71\,700원이었고 3
+ 월 표도 이미 팔고 있습니다. 모이는 곳은 와이탄 인디
+ 고 호텔 회전문 앞\, 저녁 6시 20분까지입니다. 3월 24일 
+ 한국 시각 오전 10시 전까지 취소하면 모두 돌려받고\, 
+ 그 뒤에는 돌려받지 못합니다. 한국어 해설이 있는 배
+ 는 8시(80\,700원)인데 돌아오면 9시가 넘어 7시를 권합니
+ 다.\nhttps://experiences.myrealtrip.com/products/3487393
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:밤 유람선 표 사기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bar@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:[상하이] 불가리 바에 자리 묻기
+DESCRIPTION:토요일 낮에 공원 대신 넣을 수 있는 선택 일
+ 정입니다. 어머니께 먼저 여쭤보고\, 가시겠다고 하면 
+ 아래 글을 shanghai@bulgarihotels.com으로 보냅니다. 【 】 안
+ 은 영문 이름과 전화번호로 바꿉니다. 공식 안내 페이
+ 지의 예약 문의(预约查询) 칸에서도 3월 27일 14:00\, 어
+ 른 3명을 고를 수 있습니다. 최소 주문이 부담되면 공
+ 원에 그대로 갑니다.\nhttps://www.bulgarihotels.com/zh-CN/shangha
+ i/dining/the-bvlgari-bar
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:불가리 바에 자리 묻기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:smartpass@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+SUMMARY:[상하이] 인천공항 스마트패스 등록
+DESCRIPTION:각자 자기 폰의 스마트패스 앱에서 여권과 얼
+ 굴을 등록합니다.\nhttps://www.airport.kr/ap_ko/889/subview.do
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:인천공항 스마트패스 등록
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tables@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:[상하이] 식당 예약
+DESCRIPTION:식당 전화는 대부분 중국어로만 받습니다. 아
+ 래 글을 그랜드 센트럴에 예약 사이트의 문의로 보내 
+ 예약을 부탁합니다. 【 】 안은 예약할 때 쓴 영문 이
+ 름과 예약번호로 바꿉니다. 가방 보관과 6인승 차도 함
+ 께 부탁합니다. 3박 모두 그랜드 센트럴이면 2번과 3번
+ 을 지우고\, 마지막 호텔을 다른 곳으로 정했으면 글 
+ 끝의 주소를 바꿉니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:식당 예약
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:roaming@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:[상하이] 로밍\, 여행자보험\, 환전
+DESCRIPTION:부모님 폰은 통신사 로밍이 가장 쉽고 카카오
+ 톡도 그대로 열립니다. 가족이 데이터를 나눠 쓰는 상
+ 품이 3만 원 안팎입니다. 세 폰 모두 전화 화면에서 *#06
+ #을 눌러 EID가 나오면 9\,900원짜리 eSIM도 됩니다. 보험
+ 은 부모님 지병을 정확히 알리고\, 위안화는 10위안과 2
+ 0위안을 섞어 500~800위안을 바꿉니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:로밍\, 여행자보험\, 환전
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cqseat@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:[상하이] 춘추항공 좌석 붙여서 지정
+DESCRIPTION:춘추항공 앱에서 14~24열에 나란히 세 자리를 
+ 고릅니다. 한 사람에 20~30위안쯤입니다.\nhttps://flights.ch
+ .com/choose-seats
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:춘추항공 좌석 붙여서 지정
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:rain@sh27
+DTSTAMP:20261229T000000Z
+DTSTART:20270323T233000Z
+DTEND:20270324T000000Z
+SUMMARY:[상하이] 날씨 보고 유람선과 투어 정하기
+DESCRIPTION:목요일 저녁에 비바람이 세다는 예보면 오늘 
+ 오전 10시 전에 유람선 표를 취소합니다. 그 뒤에는 돈
+ 을 돌려받지 못합니다. 금요일 우전 투어는 약한 비면 
+ 그대로 가고\, 큰비나 강풍 예보면 오늘 오후 5시까지 
+ 취소합니다. 무료 취소는 저녁 6시에 끝나는데 어느 나
+ 라 시각인지 적혀 있지 않아 한 시간 넘게 여유를 둡니
+ 다. 투어를 토요일로 미루면 가방을 옮기는 날과 겹치
+ 니 미루지 않습니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:날씨 보고 유람선과 투어 정하기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:citybus@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:[상하이] 2층 버스 노선 확인
+DESCRIPTION:표는 미리 사지 않고 정류장에서 삽니다. 한 
+ 사람 60위안입니다. 공식 안내에서 1번(旅游1线)이 南京
+ 路步行街 정류장에 서는지\, 운행 시간(09:00~19:00)이 그
+ 대로인지 봅니다. 현금 180위안을 따로 챙겨 둡니다.\nht
+ tps://www.meet-in-shanghai.net/kr/sightseeing-bus/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:2층 버스 노선 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tellhotel@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:[상하이] 그랜드 센트럴에 도착 시각 알리기
+DESCRIPTION:3월 25일 낮 12시 반쯤 도착해 가방을 먼저 맡기
+ 겠다고 적고 이른 체크인을 부탁합니다. 체크인은 오
+ 후 2시부터입니다. 추가 침대가 확정됐는지 한 번 더 
+ 적습니다. 식당 예약\, 27일 가방 보관\, 6인승 차에 아
+ 직 답이 없으면 다시 묻습니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:그랜드 센트럴에 도착 시각 알리기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deadline@sh27
+DTSTAMP:20261229T000000Z
+DTSTART:20270322T110000Z
+DTEND:20270322T113000Z
+SUMMARY:[상하이] 취소할 수 있는 마지막 날 보기
+DESCRIPTION:무료로 취소되는 마지막 시각을 예약 확인서
+ 와 맞춰 봅니다. 공항 픽업이 23일 밤 11시 59분\, 그랜드
+  센트럴이 23일 밤이나 24일 저녁(예약 사이트마다 다름
+ )\, 유람선이 24일 한국 시각 오전 10시\, 우전 투어가 24
+ 일 저녁 6시\, 로열 인터내셔널이 27일 오후 6시입니다. 
+ 로열 가든으로 바꿨으면 25일 밤입니다. 마지막 호텔은
+  트립닷컴에서 최근 후기도 봅니다. 춥다거나 냄새난
+ 다는 글이 이어지면 다른 호텔로 바꿉니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:취소할 수 있는 마지막 날 보기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kecheck@sh27
+DTSTAMP:20261229T000000Z
+DTSTART:20270323T000500Z
+DTEND:20270323T003500Z
+SUMMARY:[상하이] 대한항공 온라인 체크인
+DESCRIPTION:앱에서 세 사람 모두 체크인하고 좌석이 그대
+ 로인지 봅니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:대한항공 온라인 체크인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:arrival@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:[상하이] 중국 입국카드 세 사람 것 쓰기
+DESCRIPTION:공식 사이트에서 한국어를 고르고\, 내가 대표
+ 로 쓰면서 동반자 추가로 부모님을 넣습니다. 무료입
+ 니다. 돈을 내라고 하면 가짜 사이트입니다. 확인서는 
+ 폰에 저장하고 종이로도 뽑습니다.\nhttps://s.nia.gov.cn/Arr
+ ivalCardFillingPC/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:중국 입국카드 세 사람 것 쓰기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:papers@sh27
+DTSTAMP:20261229T000000Z
+DTSTART:20270324T110000Z
+DTEND:20270324T113000Z
+SUMMARY:[상하이] 서류 뽑고 가방 살피기
+DESCRIPTION:항공권\, 호텔\, 투어 예약 확인서를 세 부씩 
+ 뽑습니다. 두 호텔의 택시 카드 화면은 캡처해 부모님 
+ 사진첩에도 넣어 둡니다. 감기약\, 육포\, 과일은 빼고 
+ 보조배터리는 들고 탈 가방에 넣습니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:서류 뽑고 가방 살피기
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:taxi@sh27
+DTSTAMP:20261229T000000Z
+DTSTART:20270327T113000Z
+DTEND:20270327T120000Z
+SUMMARY:[상하이] 공항 가는 차 다시 확인
+DESCRIPTION:프런트에 내일 아침 9시(그랜드 센트럴에서 떠
+ 나면 8시) 푸동공항 2터미널로 가는 6인승 차가 잡혔는
+ 지 묻습니다. 안 잡혔으면 바로 부탁합니다. 중국어로 
+ 보여주기의 호텔 카드에 문장이 있습니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:공항 가는 차 다시 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:leave@sh27
+DTSTAMP:20261229T000000Z
+DTSTART:20270327T233000Z
+DTEND:20270328T000000Z
+SUMMARY:[상하이] 돌아올 가방 살피기
+DESCRIPTION:라이터는 버리고 보조배터리는 들고 탈 가방
+ 에 넣습니다. 맡긴 보증금을 돌려받습니다. 소시지나 
+ 생과일이 없는지 봅니다. 한 사람이 800달러 넘게 샀으
+ 면 인천에서 신고합니다.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:돌아올 가방 살피기
+END:VALARM
+END:VEVENT
+END:VCALENDAR

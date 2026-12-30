@@ -1,0 +1,25 @@
+상하이 여행 앱의 지도 자료 (map.json)
+
+이 지도는 OpenStreetMap 자료를 가공해 만들었습니다.
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+map.json은 원자료와 같은 Open Database License (ODbL) 1.0으로 제공합니다.
+누구나 이 파일을 그대로 쓰거나 고쳐 쓸 수 있습니다. 출처를 밝히고 같은 조건으로 공개하면 됩니다.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+만든 방법
+1. Geofabrik(https://download.geofabrik.de)에서 2026년 12월 28일 자료인
+   shanghai-latest.osm.pbf와 zhejiang-latest.osm.pbf를 받았습니다.
+2. 상하이 시내, 푸동공항, 우전 둘레에서 도로, 철도, 지하철역, 강과 호수, 공원, 건물 모양, 장소 이름만 골랐습니다.
+3. 선을 이루는 점을 줄이고 좌표를 정수로 바꾼 뒤, 확대 단계에 맞춰 나눠 담았습니다.
+좌표계는 WGS-84입니다.
+
+---
+
+Map data for a family trip app (map.json)
+Derived from OpenStreetMap data, © OpenStreetMap contributors, extracts by Geofabrik (2026-12-28).
+map.json is made available under the Open Database License (ODbL) 1.0.
+Steps: selected roads, railways, metro stations, water, parks, building outlines and place names around central
+Shanghai, Pudong Airport and Wuzhen; simplified the lines; quantised the coordinates; grouped them by zoom level.
+Coordinates are WGS-84.
