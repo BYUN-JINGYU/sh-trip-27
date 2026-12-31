@@ -108,7 +108,7 @@ DTEND;VALUE=DATE:20270103
 SUMMARY:[상하이] 부모님께 여쭤보기
 DESCRIPTION:알레르기\, 드시는 약\, 한 시간쯤 이어 걸으실
   수 있는지\, 생년월일을 확인합니다. 만 60세가 넘으면
-  예원과 상하이타워 표가 쌉니다.
+  예원\, 임시정부 청사\, 상하이타워 표가 쌉니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -445,9 +445,11 @@ DESCRIPTION:목요일 저녁에 비바람이 세다는 예보면 오늘
  라 시각인지 적혀 있지 않아 한 시간 넘게 여유를 둡니
  다. 토요일이 맑으면 투어를 토요일로 다시 잡고 이틀 
  일정을 통째로 맞바꿉니다. 예원은 토요일 아침에 가
- 고\, 오리구이와 훠궈는 금요일에 먹습니다. 식당 예약
- 도 함께 바꿉니다. 토요일 밤 10시에 돌아와 일요일 아
- 침 8시에 떠나니 가방은 미리 싸 둡니다.
+ 고\, 오리구이와 훠궈는 금요일에 먹습니다. 임시정부 
+ 청사와 신톈디도 금요일에 가는데\, 평일에는 청사가 
+ 오후 1시 30분에 다시 엽니다. 식당 예약도 함께 바꿉니
+ 다. 토요일 밤 10시에 돌아와 일요일 아침 8시에 떠나니
+  가방은 미리 싸 둡니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT10M
@@ -471,6 +473,24 @@ BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
 DESCRIPTION:2층 버스 노선과 점도덕 확인
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gov@sh27
+DTSTAMP:20261229T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:[상하이] 임시정부 청사가 여는지 확인
+DESCRIPTION:토요일 낮 1시 15분쯤 갑니다. 총영사관의 2026
+ 년 8월 안내에는 주말에 아침 9시부터 오후 5시까지 쉬
+ 지 않고 연다고 적혀 있습니다. 새 안내가 올라왔는지\
+ , 수리나 행사로 쉬는 날이 있는지 봅니다. 청사 전화
+ 는 +86 21-5382-9554입니다. 표는 가서 삽니다.\nhttps://oversea
+ s.mofa.go.kr/cn-shanghai-ko/brd/m_541/view.do?seq=1334482
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:임시정부 청사가 여는지 확인
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT

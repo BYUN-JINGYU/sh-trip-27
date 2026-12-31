@@ -318,7 +318,10 @@ const TripMap = (() => {
       const S = (x, y) => [(x - this.cx) * s + w / 2, (y - this.cy) * s + h / 2];
       const boxes = [], F = this.labelScale;
       const free = (x0, y0, x1, y1) => { if (x1 < 0 || y1 < 0 || x0 > w || y0 > h) return false; for (const b of boxes) if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) return false; boxes.push([x0, y0, x1, y1]); return true; };
-      for (const m of this.markers) { const [x, y] = S(m.x, m.y); boxes.push([x - 17, y - 17, x + 17, y + 17]); if (this._labelled(m)) boxes.push(this._labelBox(c, m, x, y)); }
+      for (const m of this.markers) { const [x, y] = S(m.x, m.y); boxes.push([x - 17, y - 17, x + 17, y + 17]); }
+      // 바탕은 화면보다 넓게 그리므로 화면에서 정한 이름표 자리를 그만큼 옮겨서 비워 둔다
+      const ox = (w - this.w) / 2, oy = (h - this.h) / 2;
+      for (const { b } of this._labels(c).values()) boxes.push([b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy]);
       const text = (t, x, y, size, color, weight = 600, align = 'center') => {
         c.font = `${weight} ${size}px ${this.font}`; c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round';
         c.strokeStyle = T.halo; c.lineWidth = 3.4; c.strokeText(t, x, y); c.fillStyle = color; c.fillText(t, x, y);
@@ -383,11 +386,25 @@ const TripMap = (() => {
     _rr(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
     _labelled(m) { return m.id === this.selected || this.z >= (m.minz || 12.4); }
-    _labelBox(c, m, x, y) {
-      const sz = (m.id === this.selected ? 16 : 14) * this.labelScale;
-      c.font = `700 ${sz}px ${this.font}`;
-      const tw = c.measureText(m.label).width;
-      return [x - tw / 2 - 5, y + 17, x + tw / 2 + 5, y + 21 + sz * 1.25];
+    _byPrio() { return [...this.markers].sort((a, b) => (b.id === this.selected) - (a.id === this.selected) || (b.prio || 0) - (a.prio || 0)); }
+    /** 이름표 자리를 정한다. 표시 아래가 먼저이고, 다른 이름표나 번호와 겹치면 둘레의 빈 곳을 찾는다. 다 막히면 아래에 두고, 그 자리에 앞선 이름표가 있으면 번호만 남긴다 */
+    _labels(c) {
+      const out = new Map(), taken = [], hit = (b, L) => L.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+      const all = this._byPrio().map(m => { const [x, y] = this.toScreen(m.x, m.y); return { m, x, y, dot: [x - 17, y - 17, x + 17, y + 17] }; });
+      for (const { m, x, y, dot } of all) {
+        if (!this._labelled(m)) continue;
+        const on = m.id === this.selected, sz = (on ? 16 : 14) * this.labelScale; c.font = `700 ${sz}px ${this.font}`;
+        const tw = c.measureText(m.label).width, h = sz * 1.25, dots = all.filter(o => o.dot !== dot).map(o => o.dot);
+        if (this.avoid) { const [l, t, r, d] = this.avoid; dots.push([l + 2, t, r, d - 6]); } // 오른쪽 단추에 가리는 자리도 피한다
+        const row = (y0, ty) => [['center', x], ['left', x - 10], ['right', x + 10]].map(([align, tx]) => { const l = tx - (align === 'center' ? tw / 2 : align === 'left' ? 0 : tw); return { align, x: tx, y: ty, b: [l - 5, y0, l + tw + 5, y0 + 4 + h] }; });
+        const below = row(y + 17, y + 19 + sz * .6), above = row(y - 21 - h, y - 19 - sz * .6);
+        const right = { align: 'left', x: x + 21, y, b: [x + 17, y - h / 2 - 2, x + 26 + tw, y + h / 2 + 2] }, left = { align: 'right', x: x - 21, y, b: [x - 26 - tw, y - h / 2 - 2, x - 17, y + h / 2 + 2] };
+        const open = [below[0], right, left, below[1], below[2], ...above].filter(p => !hit(p.b, taken) && !hit(p.b, dots));
+        // 화면 안에 다 들어오는 자리를 먼저 고른다
+        const put = on ? below[0] : open.find(p => p.b[0] >= 0 && p.b[2] <= this.w) || open[0] || (hit(below[0].b, taken) ? null : below[0]);
+        if (put) { taken.push(put.b); out.set(m, put); }
+      }
+      return out;
     }
 
     /** 화면 밖의 먼 곳은 가장자리에 화살표와 이름을 붙인다. 누르면 그곳으로 간다 */
@@ -423,17 +440,9 @@ const TripMap = (() => {
         const [x, y] = this.toScreen(this.me.x, this.me.y), acc = Math.min(this.me.acc || 0, 3000) * this.s;
         if (acc > 14) { c.beginPath(); c.arc(x, y, acc, 0, 7); c.fillStyle = 'rgba(23,105,224,.12)'; c.fill(); c.strokeStyle = 'rgba(23,105,224,.35)'; c.lineWidth = 1; c.stroke(); }
       }
-      // 가까운 이름표끼리 겹치면 선택된 것, 앞 순서를 남긴다
-      const boxes = [], order = [...this.markers].sort((a, b) => (b.id === this.selected) - (a.id === this.selected) || (b.prio || 0) - (a.prio || 0));
-      const show = new Set();
-      for (const m of order) {
-        const [x, y] = this.toScreen(m.x, m.y); m.sx = x; m.sy = y;
-        if (x < -80 || y < -60 || x > this.w + 80 || y > this.h + 60 || !this._labelled(m)) continue;
-        const b = this._labelBox(c, m, x, y);
-        if (m.id !== this.selected && boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue;
-        boxes.push(b); show.add(m);
-      }
-      for (const m of order.reverse()) {
+      for (const m of this.markers) [m.sx, m.sy] = this.toScreen(m.x, m.y);
+      const show = this._labels(c), boxes = [...show.values()].map(p => p.b);
+      for (const m of this._byPrio().reverse()) {
         const x = m.sx, y = m.sy; if (x < -80 || y < -60 || x > this.w + 80 || y > this.h + 60) continue;
         const on = m.id === this.selected, r = on ? 19 : 15;
         c.save(); c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 5; c.shadowOffsetY = 2;
@@ -441,9 +450,10 @@ const TripMap = (() => {
         c.fillStyle = m.color || '#c0392b'; c.fill(); c.restore();
         c.lineWidth = 2.5; c.strokeStyle = '#fff'; c.stroke();
         c.fillStyle = '#fff'; c.font = `800 ${(m.mark && m.mark.length > 1 ? 11.5 : 15) * (on ? 1.2 : 1)}px ${this.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m.mark || '', x, y + .5);
-        if (show.has(m)) {
-          const sz = (on ? 16 : 14) * this.labelScale; c.font = `700 ${sz}px ${this.font}`; c.lineJoin = 'round'; c.strokeStyle = T.halo; c.lineWidth = 4;
-          c.strokeText(m.label, x, y + 19 + sz * .6); c.fillStyle = T.text; c.fillText(m.label, x, y + 19 + sz * .6);
+        const p = show.get(m);
+        if (p) {
+          c.font = `700 ${(on ? 16 : 14) * this.labelScale}px ${this.font}`; c.textAlign = p.align; c.lineJoin = 'round'; c.strokeStyle = T.halo; c.lineWidth = 4;
+          c.strokeText(m.label, p.x, p.y); c.fillStyle = T.text; c.fillText(m.label, p.x, p.y);
         }
       }
       this._edges(c, boxes);

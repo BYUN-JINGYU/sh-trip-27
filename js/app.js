@@ -241,8 +241,8 @@
       for (const s of stopsOf(d)) for (const id of [s.place, s.to]) { // to는 버스에서 내리는 곳
         const p = place(id); if (!p || !p.lat || s.skip) continue;
         if (p.kind === 'hotel') { if (!drawn(p)) out.set(p.id, { id: p.id, lat: p.lat, lng: p.lng, label: hotelLabel(p), mark: '호텔', kind: 'hotel', color: '#b3261e', prio: 9, minz: 9 }); continue; }
-        if (out.has(id)) continue;
-        out.set(id, { id, lat: p.lat, lng: p.lng, label: p.short || p.name, mark: i === 'all' ? String(T.days.indexOf(d) + 1) : String(++n), color: LINE[T.days.indexOf(d)], prio: s.big ? 5 : 1, minz: s.big ? 10.5 : 12.4, far: p.far, area: p.area });
+        const o = out.get(id); if (o) { if (s.big) { o.prio = 5; o.minz = 10.5; } continue; } // 여러 번 가는 곳은 큰 일정을 따른다
+        out.set(id, { id, lat: p.lat, lng: p.lng, label: p.short || p.name, mark: i === 'all' ? String(T.days.indexOf(d) + 1) : String(++n), color: LINE[T.days.indexOf(d)], prio: s.big ? 5 : s.opt ? 0 : 1, minz: s.big ? 10.5 : 12.4, far: p.far, area: p.area });
       }
       const h = place(d.hotel); if (h && h.lat && !drawn(h)) out.set(h.id, { id: h.id, lat: h.lat, lng: h.lng, label: hotelLabel(h), mark: '호텔', kind: 'hotel', color: '#b3261e', prio: 9, minz: 9, far: d.hotelFar });
     }

@@ -56,23 +56,27 @@ const Art = (() => {
     return wrap(house + water + bridge + branch);
   }
 
-  /** 난징동루 보행가: 옥상에 누각이 있는 백화점, 세로 간판, 시계탑, 꼬마 관광열차 */
-  function street() {
-    const back = [[-196, 104, 30, .1], [-152, 86, 24, .12], [-118, 108, 34, .1], [-72, 94, 26, .12], [-34, 110, 30, .1], [404, 98, 28, .1], [440, 84, 22, .12], [470, 106, 34, .1], [512, 92, 26, .12], [548, 104, 34, .1], [196, 62, 26, .12], [232, 78, 24, .1]]
+  /** 임시정부 청사와 신톈디: 돌로 문틀을 두른 골목집, 골목 어귀의 아치, 플라타너스, 찻집 탁자 */
+  function lane() {
+    const back = [[-196, 70, 34, .1], [-150, 92, 26, .12], [-112, 60, 24, .1], [-76, 84, 30, .12], [-34, 74, 26, .1], [404, 66, 26, .12], [440, 88, 30, .1], [480, 56, 24, .12], [514, 80, 30, .1], [556, 70, 26, .12], [60, 26, 26, .12], [96, 40, 22, .1], [284, 20, 28, .12], [322, 36, 22, .1]]
       .map(([x, y, w, o]) => box(x, y, w, 138 - y, o)).join('');
-    const win = (x, y, cols, rows, dx, dy, w, h) => `<g fill="var(--day)" opacity=".5">${Array.from({ length: rows * cols }, (_, i) => `<rect x="${x + (i % cols) * dx}" y="${y + Math.floor(i / cols) * dy}" width="${w}" height="${h}" rx=".6"/>`).join('')}</g>`;
-    // 옥상에 누각이 있는 옛 백화점
-    const store = `<g ${W} opacity=".92"><rect x="22" y="74" width="80" height="64"/><rect x="18" y="70" width="88" height="4.500"/><rect x="26" y="64" width="72" height="6" opacity=".7"/><path d="M50 64V52h24v12h-4v-8h-4v8h-8v-8h-4v8zM46 52l5-5h22l5 5zM55 47v-9h14v9h-3v-6h-8v6zM52 38l10-9 10 9zM61.300 20h1.400v10h-1.400z"/></g>` + win(29, 80, 6, 4, 11.4, 11, 7, 6.500) + `<rect x="29" y="125" width="64" height="13" fill="var(--day)" opacity=".5" rx="1"/>`;
-    // 시계탑이 있는 모퉁이 건물
-    const clock = `<g ${W} opacity=".86"><path d="M292 138V86h28V56h26v30h34v52z"/><path d="M317 56l16-15 16 15zM332.300 30h1.400v12h-1.400z"/><rect x="288" y="82" width="32" height="4"/><rect x="346" y="82" width="38" height="4"/></g><circle cx="333" cy="68" r="7.500" fill="var(--day)" opacity=".55"/><path d="M333 63.500V68l3.200 2" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/>` + win(297, 92, 2, 3, 10.500, 13, 6.500, 8) + win(352, 92, 3, 3, 9.500, 13, 6, 8) + win(326, 92, 2, 3, 9, 13, 5.500, 8);
-    // 세로 간판
-    const sign = (x, y, w, h, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.500" ${W} opacity="${o}"/><g fill="var(--day)" opacity=".6">${Array.from({ length: Math.floor((h - 4) / 9) }, (_, i) => `<rect x="${x + 2.500}" y="${y + 4 + i * 9}" width="${w - 5}" height="5.500" rx="1"/>`).join('')}</g>`;
-    const mid = box(112, 88, 46, 50, .5) + box(160, 78, 40, 60, .38) + box(204, 92, 44, 46, .5) + box(250, 82, 38, 56, .38) + sign(107, 62, 11, 50, .95) + sign(154, 54, 11, 59, .95) + sign(199, 70, 11, 41, .95) + sign(246, 58, 11, 50, .95) + win(121, 95, 3, 2, 11, 13, 7, 7) + win(169, 86, 3, 3, 10, 12, 6, 6.500) + win(214, 99, 3, 2, 10.500, 13, 7, 7) + win(260, 90, 3, 3, 9, 12, 5.500, 6.500);
-    const ground = `<path ${W} opacity=".2" d="M-400 138h1200v38H-400z"/>` + [[-170, 148, 60], [-80, 160, 70], [30, 150, 50], [250, 164, 80], [330, 150, 50], [430, 160, 70], [520, 148, 60]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="1.600" rx=".8" ${W} opacity=".4"/>`).join('');
-    const lamp = x => `<g ${W} opacity=".85"><rect x="${x - .8}" y="112" width="1.600" height="34"/><path d="M${x - 6} 112h12v1.500h-12z"/><circle cx="${x - 6}" cy="109.500" r="2.600"/><circle cx="${x + 6}" cy="109.500" r="2.600"/><circle cx="${x}" cy="106.500" r="2.800"/></g>`;
-    const wheel = x => `<circle cx="${x}" cy="159" r="3.600" ${W}/><circle cx="${x}" cy="159" r="1.300" fill="var(--day)"/>`;
-    const train = `<g ${W} opacity=".96"><path d="M118 157v-20q0-3 3-3h48q3 0 3 3v20zM114 131h62l-4-4h-54z"/><path d="M178 157v-20q0-3 3-3h36q9 2 12 14v9zM175 131h50l-6-4h-41z"/><rect x="171" y="152" width="8" height="2.500"/></g><g fill="var(--day)" opacity=".6">${[122, 134, 146, 158, 183, 195].map(x => `<rect x="${x}" y="137" width="9" height="9" rx="1"/>`).join('')}<path d="M208 137h8q6 2 8 9h-16z"/></g>` + [128, 162, 187, 218].map(wheel).join('');
-    return wrap(back + mid + store + clock + ground + lamp(-60) + lamp(96) + lamp(278) + lamp(452) + train);
+    // 석고문 집 한 채: 어깨를 세운 박공벽, 덧창이 달린 위층 창, 반달 장식을 얹은 돌 문틀과 검은 문
+    const house = (x, o) => {
+      const c = x + 32, shutter = X => `<rect x="${X}" y="80" width="9" height="15" fill="var(--day)" opacity=".5"/><path d="M${X - 1.500} 80v15M${X + 10.500} 80v15" stroke="#fff" stroke-width="2.400" opacity=".95"/><path d="M${X - 3.500} 97h16" stroke="#fff" stroke-width="1.600" opacity=".95"/>`;
+      return `<g ${W}><path opacity="${o}" d="M${x} 138V72h6v-5h7q3-12 19-12t19 12h7v5h6v66z"/><path opacity=".95" d="M${x - 2} 70.500h9v-5h6.500q3-12.500 18.500-12.500t18.500 12.500H${x + 57}v5h9v2.500H${x + 54.500}v-5H${x + 49}q-3-12.500-17-12.500t-17 12.500H${x + 9.500}v5H${x - 2}z"/></g>` +
+        `<circle cx="${c}" cy="66" r="3.200" fill="var(--day)" opacity=".5"/>` + shutter(x + 11) + shutter(x + 44) +
+        `<g ${W}><path d="M${c - 13} 138v-33h26v33h-6v-27h-14v27z"/><path d="M${c - 15} 104.500q1-10.500 15-10.500t15 10.500z"/></g><path d="M${c - 8.500} 102q1.500-5 8.500-5t8.500 5z" fill="var(--day)" opacity=".5"/>` +
+        `<rect x="${c - 7}" y="111" width="14" height="27" fill="var(--day)" opacity=".72"/><path d="M${c} 111v27" stroke="#fff" stroke-width=".8" opacity=".7"/><circle cx="${c - 2.600}" cy="125" r="1.100" ${W}/><circle cx="${c + 2.600}" cy="125" r="1.100" ${W}/>`;
+    };
+    // 골목 어귀: 아치 안으로 멀어지는 집들이 보인다
+    const gate = `<path ${W} opacity=".9" fill-rule="evenodd" d="M172 138V62h56v76h-9v-34a19 19 0 0 0-38 0v34z"/><path ${W} d="M168 58h64v5h-64zM182 58v-7h36v7z"/><rect x="184" y="68" width="32" height="8" rx="1" fill="var(--day)" opacity=".55"/><path d="M181 138v-34a19 19 0 0 1 38 0v34z" fill="var(--day)" opacity=".28"/>` +
+      `<g ${W}><path opacity=".58" d="M181 138v-31l11 9v22zM219 138v-31l-11 9v22z"/><path opacity=".34" d="M192 138v-18h2q1-5 6-5t6 5h2v18z"/><path opacity=".95" d="M196.500 138v-10a3.500 3.500 0 0 1 7 0v10z"/></g><path d="M184.500 138v-13l3.500 1.500V138zM215.500 138v-13l-3.500 1.500V138z" fill="var(--day)" opacity=".45"/>` +
+      `<path d="M200 85v5" stroke="#fff" stroke-width="1"/><ellipse cx="200" cy="94" rx="4.200" ry="3.700" ${W}/><path d="M200 97.500v3" stroke="#fff" stroke-width="1.200"/>`;
+    const tree = (x, y, r, o) => `<g ${W} opacity="${o}"><path d="M${x - 2} 146V${y}h4v${146 - y}z"/><circle cx="${x}" cy="${y - r * .5}" r="${r}"/><circle cx="${x - r * .85}" cy="${y}" r="${r * .7}"/><circle cx="${x + r * .85}" cy="${y}" r="${r * .7}"/></g>`;
+    // 찻집 탁자와 양산
+    const cafe = x => `<g ${W}><path d="M${x - 19} 122q3-13 19-13t19 13z" opacity=".96"/><path d="M${x - .8} 109h1.600v42h-1.600z"/><rect x="${x - 11}" y="138" width="22" height="2.400" rx="1"/><path d="M${x - 19} 134h2.400v8h8v9h-2v-7h-4.500v7h-2zM${x + 19} 134h-2.400v8h-8v9h2v-7h4.500v7h2z" opacity=".9"/><path d="M${x + 4} 134h5v4h-5z"/></g><path d="M${x - 9} 121q1-9 9-12M${x + 9} 121q-1-9-9-12" fill="none" stroke="var(--day)" stroke-width="1" opacity=".5"/>`;
+    const ground = `<path ${W} opacity=".2" d="M-400 138h1200v38H-400z"/>` + [[-170, 148, 60], [-80, 160, 70], [20, 151, 40], [120, 162, 60], [186, 146, 28], [180, 153, 40], [330, 160, 70], [430, 150, 60], [520, 161, 60]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="1.600" rx=".8" ${W} opacity=".4"/>`).join('');
+    return wrap(back + house(-122, .42) + house(-54, .5) + house(26, .5) + house(98, .42) + house(238, .42) + house(310, .5) + house(392, .5) + house(460, .42) + gate + ground + tree(6, 104, 14, .8) + tree(388, 108, 13, .8) + tree(-140, 104, 14, .7) + tree(542, 106, 14, .7) + cafe(94) + cafe(306));
   }
 
   /** 아침 정원과 집으로 가는 비행기 */
@@ -85,7 +89,7 @@ const Art = (() => {
     return wrap(cloud(-150, 34, .9, .2) + cloud(476, 8, .85, .2) + tree(-138, 120, 16, .5) + tree(-62, 130, 12, .7) + tree(446, 114, 13, .7) + tree(530, 112, 17, .5) + cloud(22, 14, .9, .2) + cloud(312, 26, 1, .24) + trail + plane + ground + tree(40, 118, 15, .62) + tree(78, 128, 11, .85) + tree(352, 112, 17, .62) + tree(316, 128, 10, .85));
   }
 
-  const scenes = { pudong: skyline, wuzhen: watertown, yuyuan: garden, nanjing: street, plane: fly };
+  const scenes = { pudong: skyline, wuzhen: watertown, yuyuan: garden, lane, plane: fly };
   const P = {
     today: '<path d="M7 3v18"/><circle cx="7" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="M13.500 7H21M13.500 17H21"/>',
     map: '<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
