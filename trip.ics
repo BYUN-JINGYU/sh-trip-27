@@ -90,10 +90,14 @@ DTSTAMP:20261229T000000Z
 DTSTART;VALUE=DATE:20270102
 DTEND;VALUE=DATE:20270103
 SUMMARY:[상하이] 대한항공 좌석 지정
-DESCRIPTION:부모님은 가운데 붙은 9E와 9F로 잡습니다. 없
- 으면 7열이나 11열의 E와 F입니다. 나는 바로 앞이나 뒤 
- D\, G로 갑니다.\nhttps://www.koreanair.com/contents/booking/addition
- al-service/seat-selection/advance-seat-selection?hl=en
+DESCRIPTION:부모님은 가운데 붙은 9E와 9F\, 나는 통로 건너
+  9B로 잡습니다. 9B가 없으면 9H입니다. 9열이 찼으면 7열
+ \, 그다음 11열에서 같은 글자로 고릅니다. 8열\, 10열\, 1
+ 2열의 D와 G는 사이가 벌어져 있어 피합니다. 창밖을 보
+ 고 싶어 하시면 부모님은 8A와 10A\, 나는 그 사이 9B입니
+ 다. 자리만 잡는 것이라 탑승권은 아직 나오지 않습니
+ 다.\nhttps://www.koreanair.com/contents/booking/additional-service/seat
+ -selection/advance-seat-selection?hl=en
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT9H
@@ -523,13 +527,16 @@ UID:kecheck@sh27
 DTSTAMP:20261229T000000Z
 DTSTART:20270323T000500Z
 DTEND:20270323T003500Z
-SUMMARY:[상하이] 대한항공 온라인 체크인
-DESCRIPTION:앱에서 세 사람 모두 체크인하고 좌석이 그대
- 로인지 봅니다.
+SUMMARY:[상하이] 대한항공 좌석 그대로인지 보기
+DESCRIPTION:대한항공 앱의 예약 조회에서 세 사람 좌석이 
+ 그대로인지 봅니다. 비행기가 A350으로 바뀌어도 7열부
+ 터 12열까지 자리 글자는 같습니다. 종이 탑승권은 공
+ 항 카운터에서 받으니 온라인 체크인과 자동 체크인은
+  하지 않아도 됩니다.
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT10M
-DESCRIPTION:대한항공 온라인 체크인
+DESCRIPTION:대한항공 좌석 그대로인지 보기
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
