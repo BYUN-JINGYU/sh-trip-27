@@ -117,6 +117,19 @@
   const link = (href, ic, label, cls = '') => `<a class="btn ${cls}" href="${esc(href)}" target="_blank" rel="noopener">${ic ? icon(ic) : ''}<span>${label}</span></a>`;
   const checkRow = (key, html) => { const on = !!store.get('done', {})[key]; return `<button class="check" role="checkbox" aria-checked="${on}" data-act="check" data-key="${esc(key)}"><span class="box">${icon('check')}</span><span class="lab">${html}</span></button>`; };
   const daysBar = (cur, act, extra = '') => T.days.map((d, i) => `<button class="${d.id}" data-act="${act}" data-i="${i}" aria-pressed="${i === cur}">${me() ? `${i + 1}일 ${d.dow}` : `${i + 1}일째`}</button>`).join('') + extra;
+  // 사진: 설명, 촬영자, 이용 조건은 T.photos에 있다. 아직 받지 못한 사진은 자리를 비워 두지 않고 뺀다
+  const PIC = T.photos || {}, noPic = new Set(), has = id => !!PIC[id] && !noPic.has(id), guidePics = id => (T.guidePics || {})[id] || { look: [] };
+  // decoding="sync": 아이폰은 큰 그림을 나중에 풀어서, 화면을 새로 그릴 때마다 회색 칸이 잠깐 보인다
+  const img = (id, cls = '') => `<img class="${cls}" src="${esc(PIC[id].src)}" alt="" width="${PIC[id].w}" height="${PIC[id].h}" loading="lazy" decoding="sync" style="object-position:${esc(PIC[id].pos)}" data-pic="${id}">`;
+  const pic = (id, set, cls = '') => has(id) ? `<button class="pic ${cls}" data-act="photo" data-id="${id}" data-set="${set}" aria-label="${esc(PIC[id].t)}, 사진 크게 보기">${img(id)}<span>${esc(PIC[id].t)}</span></button>` : '';
+  const pics = (ids, set) => { const h = (ids || []).map(i => pic(i, set)).join(''); return h ? `<div class="pics">${h}</div>` : ''; };
+  const credit = p => `사진: ${esc(p.by)}, ${esc(p.when)}. ${p.licurl ? `<a href="${esc(p.licurl)}" target="_blank" rel="noopener">${esc(p.lic)}</a>` : esc(p.lic)}`;
+  /** 새로 그릴 때 이미 뜬 사진은 그대로 옮겨 쓴다. 1분마다 사진이 깜빡이지 않게 하려는 것이다 */
+  function paint(v, html) {
+    const old = [...v.querySelectorAll('img[data-pic]')].filter(i => i.naturalWidth);
+    v.innerHTML = html;
+    for (const i of v.querySelectorAll('img[data-pic]')) { const k = old.findIndex(o => o.src === i.src); if (k >= 0) i.replaceWith(old.splice(k, 1)[0]); }
+  }
   /** 짧은 안내. 창(모달)은 맨 위 층에 떠서 바깥의 글을 가리므로, 팝오버로 띄워 창보다 위에 보이게 한다 */
   function toast(t) { const el = $('#toast'); if (el.showPopover) { el.popover = 'manual'; if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
   const distTo = p => p && p.lat && Geo.state.pos ? Geo.distance(Geo.state.pos, p) : null;
@@ -162,12 +175,13 @@
       <p class="when">${span(main)}</p><h2>${esc(main.title)}</h2><p class="say">${esc(main.say)}</p>${isNext && how ? `<p class="when">가는 길: ${how}</p>` : ''}${off ? `<p class="when">내릴 곳: ${esc(off.name)}</p>` : ''}${d ? `<p class="when">${d}</p>` : ''}${todo}
       <div class="btns">${p ? btn('goto', 'map', '지도에서 보기', 'main', `data-place="${riding ? main.to : main.place}"`) + (onTour ? '' : show(off ? main.to : main.place, off || (np && p))) : ''}${g ? btn('read', 'story', me() ? '해설' : '이야기 읽기', '', `data-id="${g.id}"`) : ''}</div>
       ${ap ? `<p class="nextline">${esc(alt.label)} <b>${esc(alt.title)}</b><br><span class="num">${goAt(alt)}에 나섭니다. ${esc(alt.move.by)} ${dur(alt.move.min)}</span></p><div class="btns">${btn('goto', 'map', `지도에서 보기<small>${esc(ap.name)}</small>`, '', `data-place="${alt.place}"`)}</div>` : ''}
-      ${!isNext && next ? `<p class="nextline">다음은 <b>${next.day !== day ? '내일 ' : ''}${clock(next.t)} ${esc(next.title)}</b>${leave ? `<br><span class="num">${leave}에 나섭니다. ${how}</span>` : ''}</p>${np ? `<div class="btns">${show(next.place, np)}</div>` : ''}` : ''}</div></div>`;
+      ${!isNext && next ? `<p class="nextline">다음은 <b>${next.day !== day ? '내일 ' : ''}${clock(next.t)} ${esc(next.title)}</b>${leave ? `<br><span class="num">${leave}에 나섭니다. ${how}</span>` : ''}</p>${np ? `<div class="btns">${show(next.place, np)}</div>` : ''}` : ''}${pics((main.pics || []).slice(0, 1), 'day:' + main.day.id)}</div></div>`;
   }
 
   function stopHtml(s, nextStop, st) {
     const t = now(), open = ui.open === s.id, p = place(s.place), off = s.to && place(s.to), g = s.guide && guide[s.guide];
-    const cls = ['stop', s.big && 'big', s.opt && 'opt', s.skip && 'skipped', st.phase === 'after' || (st.phase === 'trip' && until(s) <= t && st.cur && st.cur.id !== s.id) ? 'past' : '', st.phase === 'trip' && st.cur && st.cur.id === s.id && !st.overnight ? 'cur' : ''].filter(Boolean).join(' ');
+    const gone = st.phase === 'trip' && until(s) <= t && st.cur && st.cur.id !== s.id; // 지난 일정은 펼쳤을 때만 사진을 보여 준다
+    const cls = ['stop', s.big && 'big', s.opt && 'opt', s.skip && 'skipped', st.phase === 'after' || gone ? 'past' : '', st.phase === 'trip' && st.cur && st.cur.id === s.id && !st.overnight ? 'cur' : ''].filter(Boolean).join(' ');
     let more = '';
     if (open) {
       const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
@@ -179,9 +193,9 @@
         : `<dl>${row('어떤 곳', esc(s.about || (g ? g.hook : '')))}${getoff}${row('드실 것', eat)}${row('알아두세요', esc(s.care))}${row('비가 오면', esc(s.rain))}</dl>`;
       more = `<div class="more">${body}<div class="btns">${p && p.lat ? btn('goto', 'map', '지도에서 보기', '', `data-place="${s.place}"`) : ''}${me() && p && p.lat ? routeBtn(s.place, p) : ''}${p ? btn('taxi', 'taxi', me() ? '택시 카드' : '기사님께 보여주기', '', `data-place="${s.place}"`) : ''}${g ? btn('read', 'story', me() ? '해설' : '이야기 읽기', '', `data-id="${g.id}"`) : ''}${me() ? btn('edit', 'edit', '고치기', 'line', `data-id="${s.id}"`) : ''}</div></div>`;
     }
-    const mv = nextStop && nextStop.move ? `<span class="mv">${esc(nextStop.move.by)} ${dur(nextStop.move.min)}</span>` : '';
+    const mv = nextStop && nextStop.move ? `<span class="mv">${icon('route')}${esc(nextStop.move.by)} ${dur(nextStop.move.min)}</span>` : '';
     return `<li class="${cls}" id="s-${s.id}"><span class="dot"></span><button class="row" data-act="open" data-id="${s.id}" aria-expanded="${open}">
-      <span class="time">${span(s)}${s.opt ? `<span class="chip gray">${esc(s.label || '여유 있으면')}</span>` : ''}${s.skip ? '<span class="chip gray">건너뜀</span>' : ''}${s.fixed && me() ? '<span class="chip warn">시간 고정</span>' : ''}</span><span class="title" style="display:block">${esc(s.title)}</span><span class="say" style="display:block">${esc(s.say)}</span></button>${more}${mv}</li>`;
+      <span class="time">${span(s)}${s.opt ? `<span class="chip gray">${esc(s.label || '여유 있으면')}</span>` : ''}${s.skip ? '<span class="chip gray">건너뜀</span>' : ''}${s.fixed && me() ? '<span class="chip warn">시간 고정</span>' : ''}</span><span class="title" style="display:block">${esc(s.title)}</span><span class="say" style="display:block">${esc(s.say)}</span></button>${s.skip || (gone && !open) ? '' : pics(s.pics, 'day:' + s.day.id)}${more}${mv}</li>`;
   }
 
   function renderToday() {
@@ -191,13 +205,13 @@
     if (keep) queueMicrotask(() => { const e = $(keep); if (e) e.focus({ preventScroll: true }); });
     v.className = 'view ' + d.id;
     const h = hotel(d.hotel), wx = weatherLine(d);
-    v.innerHTML = `<header class="dayhead"><p class="date"><span class="bullet num">${ui.day + 1}</span>${dateKo(d.date)} ${d.dow}요일</p><h1>${esc(d.name)}</h1><p class="theme">${esc(d.theme)}</p>${Art.scene(d.scene)}<button class="head-btn" data-act="settings" aria-label="설정">${icon('gear')}</button></header>
+    paint(v, `<header class="dayhead"><p class="date"><span class="bullet num">${ui.day + 1}</span>${dateKo(d.date)} ${d.dow}요일</p><h1>${esc(d.name)}</h1><p class="theme">${esc(d.theme)}</p>${Art.scene(d.scene)}<button class="head-btn" data-act="settings" aria-label="설정">${icon('gear')}</button></header>
       <div class="days" role="group" aria-label="날짜 고르기">${daysBar(ui.day, 'day')}</div>
       ${installNote()}${nowCard(st, d)}
       <div class="note"><b>${me() ? '날씨와 옷차림' : '오늘 옷차림'}</b>${wx ? wx + '<br>' : ''}${esc(d.wear)}${me() ? `<br>걷는 거리 ${esc(d.walk)}` : ''}</div>
       <ol class="linemap">${list.map((s, i) => stopHtml(s, list[i + 1], st)).join('')}</ol>
       <div class="dayfoot">${d.end ? `<button class="bigcard" data-act="taxi" data-place="${d.hotel}"><b>${icon('hotel')}오늘 주무시는 곳</b><span>${esc(h.name)}${h.booked ? '' : ' (예약 전, 추천 호텔)'}</span></button>` : ''}
-      ${me() ? `${d.rain ? `<div class="note" style="margin:1rem 0 0"><b>비가 오면</b>${esc(d.rain)}</div>` : ''}<div class="btns">${btn('add', 'plus', '일정 추가', 'line small')}${btn('delay', 'clock', '남은 일정 30분 미루기', 'line small')}${Object.keys(edits().s).length || edits().add.length ? btn('undo', '', '바꾼 일정 되돌리기', 'line small') : ''}</div><p class="fine">여기서 고친 일정은 이 폰에서만 바뀝니다. 부모님 폰은 그대로이니 따로 알려 주세요.</p>` : ''}</div>`;
+      ${me() ? `${d.rain ? `<div class="note" style="margin:1rem 0 0"><b>비가 오면</b>${esc(d.rain)}</div>` : ''}<div class="btns">${btn('add', 'plus', '일정 추가', 'line small')}${btn('delay', 'clock', '남은 일정 30분 미루기', 'line small')}${Object.keys(edits().s).length || edits().add.length ? btn('undo', '', '바꾼 일정 되돌리기', 'line small') : ''}</div><p class="fine">여기서 고친 일정은 이 폰에서만 바뀝니다. 부모님 폰은 그대로이니 따로 알려 주세요.</p>` : ''}</div>`);
   }
 
   // ---- 날씨: 출발 2주 전부터 예보를 받아 둔다. 도시 좌표만 보낸다
@@ -289,7 +303,7 @@
     if (!p) { c.hidden = true; return; }
     const g = p.guide && guide[p.guide], d = distLine(p);
     c.hidden = false;
-    c.innerHTML = `<button class="x" data-act="uncard" aria-label="닫기">${icon('close')}</button><h2>${esc(p.name)}</h2>${p.zh ? `<p class="zh">${esc(p.zh)}</p>` : ''}${d ? `<p class="dist" id="card-dist">${d}</p>` : ''}${p.about ? `<p>${esc(p.about)}</p>` : ''}
+    c.innerHTML = `<button class="x" data-act="uncard" aria-label="닫기">${icon('close')}</button>${pic(p.pic, 'place:' + id, 'thumb')}<h2>${esc(p.name)}</h2>${p.zh ? `<p class="zh">${esc(p.zh)}</p>` : ''}${d ? `<p class="dist" id="card-dist">${d}</p>` : ''}${p.about ? `<p>${esc(p.about)}</p>` : ''}
       <div class="btns keep">${me() ? routeBtn(id, p, 'main small') : ''}${p.zh ? btn('taxi', 'taxi', me() ? '택시 카드' : '기사님께 보여주기', me() ? 'small' : 'main small', `data-place="${id}"`) : ''}${g ? btn('read', 'story', me() ? '해설' : '이야기', 'small', `data-id="${g.id}"`) : ''}</div>`;
     if (move && ui.follow) { ui.follow = false; mapButtons(); } // 다른 곳을 보러 갔으면 내 위치 따라가기를 멈춘다
     if (move && map) map.moveTo(p.lat, p.lng, Math.max(map.z, 15.4));
@@ -355,15 +369,15 @@
   const dayOfGuide = id => { const d = T.days.find(x => stopsOf(x).some(s => s.guide === id)); return d ? d.id : ''; };
   function renderGuide() {
     const groups = T.guideOrder.map(g => ({ ...g, list: g.ids.map(i => guide[i]).filter(Boolean) })).filter(g => g.list.length);
-    $('#v-guide').innerHTML = `<header class="pagehead"><h1>${me() ? '관광지 해설' : '여행 이야기'}</h1><p>${me() ? '현장에서 읽어 드리거나 소리로 틀어 주세요.' : '읽어 드리는 소리로도 들을 수 있습니다.'}</p></header>` + groups.map(g => `<section class="sec ${g.day || ''}"><h2>${esc(g.title)}</h2><ul class="list">${g.list.map(x => `<li><button class="guide-row" data-act="read" data-id="${x.id}"><span><b>${esc(x.name_ko)}</b><span>${esc(x.hook)}</span></span>${icon('next')}</button></li>`).join('')}</ul></section>`).join('');
+    $('#v-guide').innerHTML = `<header class="pagehead"><h1>${me() ? '관광지 해설' : '여행 이야기'}</h1><p>${me() ? '현장에서 읽어 드리거나 소리로 틀어 주세요.' : '읽어 드리는 소리로도 들을 수 있습니다.'}</p></header>` + groups.map(g => `<section class="sec ${g.day || ''}"><h2>${esc(g.title)}</h2><ul class="list">${g.list.map(x => `<li><button class="guide-row" data-act="read" data-id="${x.id}">${has(guidePics(x.id).top) ? img(guidePics(x.id).top, 'cover') : ''}<span><b>${esc(x.name_ko)}</b><span>${esc(x.hook)}</span></span>${icon('next')}</button></li>`).join('')}</ul></section>`).join('');
   }
   function readGuide(id) {
-    const g = guide[id], parent = !me();
+    const g = guide[id], parent = !me(), P = guidePics(id), set = 'guide:' + id;
     full(`<article class="reader ${dayOfGuide(id)}"><div class="top"><button class="btn line small" data-act="close">${icon('back')}<span>닫기</span></button></div>
-      <h1>${esc(g.name_ko)}</h1><p class="zh-title zh">${esc(g.name_zh)}</p><p class="hook">${esc(g.hook)}</p>
+      <h1>${esc(g.name_ko)}</h1><p class="zh-title zh">${esc(g.name_zh)}</p><p class="hook">${esc(g.hook)}</p>${pics([P.top], set)}
       <ul class="quick">${g.quick.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="story">${g.story.map(s => `<h2>${esc(s.h)}</h2>${s.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}</div>
-      ${g.look.length ? `<h2>직접 보고 확인할 것</h2><ol class="look">${g.look.map(l => `<li><b>${esc(l.what)}${l.zh ? ` <span class="zh">${esc(l.zh)}</span>` : ''}</b><em>${esc(l.where)}</em>${esc(l.why)}</li>`).join('')}</ol>` : ''}
+      ${g.look.length ? `<h2>직접 보고 확인할 것</h2><ol class="look">${g.look.map((l, i) => `<li><b>${esc(l.what)}${l.zh ? ` <span class="zh">${esc(l.zh)}</span>` : ''}</b><em>${esc(l.where)}</em>${esc(l.why)}${pics([P.look[i]], set)}</li>`).join('')}</ol>` : ''}
       ${g.photo.length ? `<h2>사진 찍기 좋은 자리</h2><ul class="look">${g.photo.map(l => `<li><b>${esc(l.spot)}</b>${esc(l.tip)}</li>`).join('')}</ul>` : ''}
       ${me() ? `<h2>아버지께</h2><p>${esc(g.dad)}</p><h2>어머니께</h2><p>${esc(g.mom)}</p>` : ''}
       ${g.quiz.length ? `<h2>${parent ? '한번 맞혀 보세요' : '같이 풀어 볼 문제'}</h2>${g.quiz.map(z => `<details class="q"><summary>${esc(z.q)}</summary><p>${esc(z.a)}</p></details>`).join('')}` : ''}
@@ -390,13 +404,30 @@
       <div class="btns keep"><button class="btn" data-act="sayzh" data-t="您好，请送我去${esc(p.zh)}。${esc(p.addr || '')}${p.gate ? '，' + esc(p.gate) : ''}">${icon('speak')}<span lang="ko">중국어로 들려주기</span></button>${p.tel ? `<a class="btn" href="tel:${esc(p.tel.replace(/[^+\d]/g, ''))}">${icon('call')}<span lang="ko">전화 걸기</span></a>` : ''}</div>
       <p class="ko" lang="ko">${esc(p.name)}. 기사님께 이 화면을 보여 주세요. 기사님이 전화를 걸어 길을 물을 수도 있습니다.</p></div>`);
   }
-  // 말 카드를 닫으면 그 밑에 있던 문장 목록이나 읽던 해설로 돌아간다
+  // 말 카드나 큰 사진을 닫으면 그 밑에 있던 문장 목록이나 읽던 해설로 돌아간다
   let under = null;
   function lift() { const u = $('#sheet [data-over]') && under; under = null; if (u) { full(u.html); dlg.scrollTop = u.top; } return !!u; }
   function phrase(zh, ko, py) {
     Speech.stop(); // 읽던 해설이 중국어 소리에 이어 나오지 않게 멈춘다
     const u = dlg.open && dlg.className === 'full' ? { html: dlg.innerHTML, top: dlg.scrollTop } : null;
     full(`<div class="taxi" data-over><button class="x" data-act="close" aria-label="닫기">${icon('close')}</button><p class="ask" lang="ko">${esc(ko)}</p><p class="name zh" lang="zh-Hans">${esc(zh)}</p><p class="addr" style="color:#333">${esc(py)}</p><div class="btns keep"><button class="btn" data-act="sayzh" data-t="${esc(zh)}">${icon('speak')}<span>중국어로 들려주기</span></button></div></div>`);
+    under = u;
+  }
+
+  /** 크게 볼 때 앞뒤로 넘기는 사진 묶음: 하루치 일정, 해설 한 편, 지도에서 누른 곳 */
+  const album = set => {
+    const [k, id] = set.split(':'), P = guidePics(id);
+    const all = k === 'day' ? stopsOf(T.days.find(d => d.id === id)).filter(s => !s.skip).flatMap(s => s.pics || []) : k === 'guide' ? [P.top, ...P.look] : [(place(id) || {}).pic];
+    return [...new Set(all)].filter(has);
+  };
+  function photo(set, id) {
+    const all = album(set), n = all.indexOf(id), p = PIC[id], to = d => all[(n + d + all.length) % all.length];
+    const step = (d, ic, label) => btn('photo', ic, label, '', `data-set="${set}" data-id="${to(d)}" data-d="${d}"`);
+    Speech.stop();
+    const u = $('#sheet [data-over]') ? under : dlg.open && dlg.className === 'full' ? { html: dlg.innerHTML, top: dlg.scrollTop } : null;
+    full(`<div class="lb" data-over><div class="top">${btn('close', 'back', '닫기', 'small')}${all.length > 1 ? `<span class="num">${n + 1} / ${all.length}</span>` : ''}</div>
+      <img src="${esc(p.src)}" alt="${esc(p.t)}" width="${p.w}" height="${p.h}" decoding="sync"><div class="cap"><h2>${esc(p.t)}</h2><p>${esc(p.note)}</p><p class="fine">${credit(p)}. <a href="${esc(p.page)}" target="_blank" rel="noopener">원본 보기</a></p></div>
+      ${all.length > 1 ? `<div class="btns keep">${step(-1, 'back', '앞 사진')}${step(1, 'next', '다음 사진')}</div>` : ''}</div>`);
     under = u;
   }
 
@@ -433,7 +464,7 @@
       ${compare ? `<section class="sec"><h2>표를 살 때 견주어 보기</h2>${compare}</section>` : ''}
       <section class="sec"><h2>준비물</h2>${T.pack.map((c, i) => fold('pack' + i, today >= '2027-03-15', `${esc(c.title)}<span class="cnt" data-cnt="pack">${packLeft(c) ? `남은 것 ${packLeft(c)}개` : '모두 챙김'}</span>`, c.items.map(x => checkRow('pack:' + x, esc(x))).join(''), 'panel')).join('')}</section>
       ${WEB ? '<section class="sec"><h2>내 서류</h2><p>예약번호는 이 웹 화면에 넣지 않습니다. 홈 화면에 추가한 앱에 넣으면 그 폰에만 저장됩니다.</p></section>' : `<section class="sec"><h2>내 서류</h2><p>예약번호처럼 남에게 보이면 안 되는 내용입니다. 이 폰에만 저장됩니다.</p><div class="panel">${T.docs.map(d => { const v = store.get('docs', {})[d.id] || ''; return `<label class="field"><span>${esc(d.name)}</span><input data-doc="${d.id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(d.hint || '')}"></label>`; }).join('')}</div></section>`}
-      <section class="sec"><h2>자료와 출처</h2><p class="fine">${esc(T.checked)}</p><p class="fine" style="margin-top:.5rem">지도는 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>의 2026년 12월 28일 자료로 만들었습니다. 가공한 지도 자료의 <button class="textlink" data-act="license">이용 조건과 만든 방법</button>도 함께 적어 두었습니다.</p></section><div style="height:1.4rem"></div>`;
+      <section class="sec"><h2>자료와 출처</h2><p class="fine">${esc(T.checked)}</p><p class="fine" style="margin-top:.5rem">지도는 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>의 2026년 12월 28일 자료로 만들었습니다. 가공한 지도 자료의 <button class="textlink" data-act="license">이용 조건과 만든 방법</button>도 함께 적어 두었습니다.</p>${Object.keys(PIC).length ? fold('pics', false, `사진 ${Object.keys(PIC).length}장의 출처`, `<p class="fine">누구나 쓸 수 있게 공개된 사진입니다. 크기를 줄였고, 일부는 가장자리를 잘랐습니다. 줄인 사진도 원본과 같은 조건으로 쓸 수 있습니다.</p><ul class="credits fine">${Object.values(PIC).map(p => `<li><b>${esc(p.t)}</b><br><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.title)}</a><br>${credit(p)}</li>`).join('')}</ul>`) : ''}</section><div style="height:1.4rem"></div>`;
   }
   /** 체크하면 남은 개수만 고친다. 화면을 새로 그리면 읽던 자리를 잃는다 */
   function recount() {
@@ -457,6 +488,18 @@
   });
   dlg.addEventListener('click', e => { if (e.target !== dlg || dlg.className !== 'sheet') return; const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); }); // 창 바깥을 누를 때만 닫는다
   dlg.addEventListener('cancel', e => { if (lift()) e.preventDefault(); });
+  // 큰 사진은 손가락으로 밀거나 화살표 글쇠로도 넘긴다. 화면을 벌려 키운 동안과 왼쪽 끝(뒤로 가기 손짓)에서는 넘기지 않는다
+  const flip = d => { const b = $(`#sheet .lb [data-d="${d}"]`); if (b) b.click(); };
+  let from = null;
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') flip(1); else if (e.key === 'ArrowLeft') flip(-1); });
+  dlg.addEventListener('touchstart', e => { const t = e.touches; from = t.length === 1 && t[0].clientX > 28 && !(window.visualViewport && visualViewport.scale > 1.05) ? [t[0].clientX, t[0].clientY] : null; }, { passive: true });
+  dlg.addEventListener('touchend', e => { if (!from) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (Math.abs(x) > 50 && Math.abs(x) > 1.6 * Math.abs(y)) flip(x < 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('error', e => {
+    const i = e.target; if (i.tagName !== 'IMG') return;
+    if (i.dataset.pic) { noPic.add(i.dataset.pic); (i.closest('.pic') || i).remove(); }
+    else i.replaceWith(Object.assign(document.createElement('p'), { className: 'gone', textContent: '사진을 아직 받지 못했습니다. 인터넷에 연결하면 보입니다.' }));
+  }, true);
+  addEventListener('online', () => noPic.clear());
   addEventListener('popstate', e => {
     const t = (e.state && e.state.tab) || 'today', own = backing; backing = false;
     if (own) { if (dlg.open) push({ tab: ui.tab, dlg: 1 }); else if (t !== ui.tab) push({ tab: ui.tab }); return; } // 그사이 연 창이나 옮긴 화면을 지킨다
@@ -483,15 +526,17 @@
   }
   async function offlineState() {
     if (!('serviceWorker' in navigator) || !window.caches) return '이 브라우저에서는 저장할 수 없습니다.';
-    const c = await caches.open('sh27'), ok = (await Promise.all(['data/trip.json', 'data/guide.json', 'data/map.json', 'js/app.js'].map(n => c.match(new URL(n, location.href).href)))).every(Boolean);
-    return ok ? `<b style="color:var(--ok)">완료.</b> 인터넷이 없어도 일정, 지도, 해설이 모두 열립니다.${INSTALLED ? '' : ' 홈 화면에 추가한 뒤 그 아이콘으로 한 번 더 열어 주세요.'}` : '<b>아직입니다.</b> 와이파이에 연결한 채로 1분쯤 켜 두세요.';
+    const have = new Set((await (await caches.open('sh27')).keys()).map(r => r.url)), miss = a => a.filter(n => !have.has(new URL(n, location.href).href)).length;
+    const ok = !miss(['data/trip.json', 'data/guide.json', 'data/map.json', 'js/app.js']), all = Object.values(PIC).map(p => p.src), left = miss(all);
+    if (ok && left) { refill(); return `<b style="color:var(--ok)">일정은 완료.</b> 인터넷이 없어도 일정, 지도, 해설이 모두 열립니다. 사진은 ${all.length}장 가운데 ${left}장이 남았습니다. 와이파이에 연결한 채로 1분쯤 켜 두세요.`; }
+    return ok ? `<b style="color:var(--ok)">완료.</b> 인터넷이 없어도 일정, 지도, 해설, 사진이 모두 열립니다.${INSTALLED ? '' : ' 홈 화면에 추가한 뒤 그 아이콘으로 한 번 더 열어 주세요.'}` : '<b>아직입니다.</b> 와이파이에 연결한 채로 1분쯤 켜 두세요.';
   }
   let promptEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; if (ui.tab === 'today') renderToday(); });
   const installNote = () => WEB || INSTALLED || store.get('noinstall') ? '' : `<div class="note"><b>홈 화면에 추가하면 앱처럼 쓸 수 있습니다</b>중국에 가기 전에 해 두세요. 인터넷이 막혀도 열립니다.${Geo.isIOS ? ' 사파리에서 체크한 일과 적은 번호는 홈 화면 앱으로 옮겨지지 않으니, 먼저 추가하고 그 아이콘으로 열어 쓰세요.' : ''}<div class="btns keep">${btn('install', 'plus', '추가하는 방법', 'main small')}${btn('noinstall', '', '나중에', 'line small')}</div></div>`;
   const INSTALL = () => `<h2>홈 화면에 추가하기</h2>${!Geo.isIOS && (INAPP || SAMSUNG) ? `<p>지금 화면은 크롬이 아닙니다. 크롬에서 열어야 제대로 추가됩니다.</p><div class="btns keep"><a class="btn main" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end">${icon('next')}<span>크롬에서 열기</span></a></div>` : ''}<ol class="quick" style="margin-top:.8rem">${(Geo.isIOS
-    ? ['Safari에서 이 주소를 엽니다. 카카오톡 안에서 열렸다면 화면 아래쪽 버튼으로 Safari에서 다시 엽니다', '공유 버튼(네모에서 화살표가 나온 모양)을 누릅니다. 안 보이면 점 세 개 안에 있습니다', '"홈 화면에 추가"를 누르고, "웹 앱으로 열기"가 켜져 있는지 본 뒤 "추가"를 누릅니다', '홈 화면에 생긴 아이콘으로 한 번 열어 둡니다. 이때 와이파이가 켜져 있어야 합니다', '"내 위치"를 눌러 위치 사용을 허용합니다']
-    : ['크롬에서 이 주소를 엽니다. 카카오톡 안에서 열렸다면 점 세 개를 누르고 "다른 브라우저로 열기"에서 크롬을 고릅니다. 삼성 인터넷으로는 추가하지 마세요', '크롬 오른쪽 위 점 세 개를 누릅니다', '"홈 화면에 추가"를 누르고 "설치"를 누릅니다', '홈 화면에 생긴 아이콘으로 한 번 열어 둡니다. 이때 와이파이가 켜져 있어야 합니다', '"내 위치"를 눌러 "정확한 위치"와 "앱 사용 중에만 허용"을 고릅니다']).map(x => `<li>${x}</li>`).join('')}</ol>`;
+    ? ['Safari에서 이 주소를 엽니다. 카카오톡 안에서 열렸다면 화면 아래쪽 버튼으로 Safari에서 다시 엽니다', '공유 버튼(네모에서 화살표가 나온 모양)을 누릅니다. 안 보이면 점 세 개 안에 있습니다', '"홈 화면에 추가"를 누르고, "웹 앱으로 열기"가 켜져 있는지 본 뒤 "추가"를 누릅니다', '홈 화면에 생긴 아이콘으로 열고, 와이파이에 연결한 채로 1분쯤 켜 둡니다. 일정, 지도, 사진이 폰에 저장됩니다', '"내 위치"를 눌러 위치 사용을 허용합니다']
+    : ['크롬에서 이 주소를 엽니다. 카카오톡 안에서 열렸다면 점 세 개를 누르고 "다른 브라우저로 열기"에서 크롬을 고릅니다. 삼성 인터넷으로는 추가하지 마세요', '크롬 오른쪽 위 점 세 개를 누릅니다', '"홈 화면에 추가"를 누르고 "설치"를 누릅니다', '홈 화면에 생긴 아이콘으로 열고, 와이파이에 연결한 채로 1분쯤 켜 둡니다. 일정, 지도, 사진이 폰에 저장됩니다', '"내 위치"를 눌러 "정확한 위치"와 "앱 사용 중에만 허용"을 고릅니다']).map(x => `<li>${x}</li>`).join('')}</ol>`;
 
   // ---- 누르면 하는 일
   const acts = {
@@ -504,7 +549,7 @@
     maphotel: () => { const h = hotelToday(); if (map && h.lat) { refreshMap(); selectPlace(h.slot, true); } },
     locate: () => locate(p => loadMap().then(() => { if (!inMap(p)) { toast('지금은 지도 밖입니다. 상하이에 도착하면 파란 점이 나타납니다'); return; } ui.follow = true; mapButtons(); map.setMe(p); map.moveTo(p.lat, p.lng, Math.max(map.z, 15.8)); if (p.acc > 900) toast('대략적인 위치만 보입니다. 폰 설정에서 "정확한 위치"를 켜 주세요'); }, () => {})), // 지도 파일을 다 읽기 전에 눌러도 읽은 뒤에 움직인다
     route: d => { const p = spot(d.place), far = distTo(p) > 2500; sheet(`<h2>${esc(p.name)}까지 길찾기</h2><p>${far ? '대중교통' : '걷는'} 길을 엽니다. 도착점이 500m쯤 어긋나 보이면 중국어 이름으로 찾으세요.</p><div class="btns">${link(Geo.links.apple(p, far ? 'r' : 'w'), 'route', '애플 지도', 'main')}${link(Geo.links.amap(p, far ? 'bus' : 'walk'), 'route', '고덕지도')}${p.zh ? link(Geo.links.appleName(p), '', '애플 지도에서 중국어 이름으로 찾기', 'line') : ''}</div>`); },
-    taxi: d => taxi(d.place), read: d => readGuide(d.id), play: () => { if (Speech.on) return Speech.stop(); if (Geo.isIOS && !ui.muteTip) { ui.muteTip = true; toast('소리가 안 나면 아이폰의 무음 모드를 꺼 주세요'); } Speech.read([...dlg.querySelectorAll('.story h2, .story p')]); },
+    taxi: d => taxi(d.place), photo: d => photo(d.set, d.id), read: d => readGuide(d.id), play: () => { if (Speech.on) return Speech.stop(); if (Geo.isIOS && !ui.muteTip) { ui.muteTip = true; toast('소리가 안 나면 아이폰의 무음 모드를 꺼 주세요'); } Speech.read([...dlg.querySelectorAll('.story h2, .story p')]); },
     sayzh: d => { if (!synth) return toast('이 폰에서는 소리로 읽기를 쓸 수 없습니다'); synth.cancel(); if (synth.getVoices().length && !Speech.voice('zh')) toast('이 폰에 중국어 음성이 없습니다. 글씨를 보여 주세요'); Speech.one(d.t, 'zh-CN', .85); },
     phrases: d => { const g = T.phrases[+d.i]; full(`<div class="reader d1"><div class="top"><button class="btn line small" data-act="close">${icon('back')}<span>닫기</span></button></div><h1>${esc(g.title)}</h1><ul class="list" style="margin-top:1rem">${g.items.map(x => `<li><button class="phr" data-act="phrase" data-zh="${esc(x[1])}" data-ko="${esc(x[0])}" data-py="${esc(x[2])}"><b>${esc(x[0])}</b><span class="zh">${esc(x[1])}</span></button></li>`).join('')}</ul></div>`); },
     phrase: d => phrase(d.zh, d.ko, d.py), settings, install: () => { if (promptEvent && !INAPP && !SAMSUNG) { promptEvent.prompt(); promptEvent = null; } else sheet(INSTALL()); }, noinstall: () => { store.set('noinstall', true); renderToday(); },
@@ -560,6 +605,7 @@
   const render = () => views[ui.tab]();
   function applyRole() { Object.assign(document.documentElement.dataset, { role: me() ? 'me' : 'parent', size: store.get('size', 0) }); if (map) { map.labelScale = scale(); map.invalidate(); } go('today', true); }
 
+  let refill = () => {}; // 저장한 파일이 지워졌거나 어긋났으면 다시 채우고, 아직 없는 사진을 받아 달라고 한다
   let newer = () => {}; // 앱으로 돌아올 때 새 일정이 올라왔는지 본다
   try { history.replaceState({ tab: 'today' }, ''); } catch (_) { /* 제한된 환경 */ }
   applyRole();
@@ -593,7 +639,8 @@
     if (had) sw.addEventListener('controllerchange', tell);
     sw.register('sw.js').then(reg => { let last = Date.now(); newer = () => { if (navigator.onLine && Date.now() - last > 18e5) { last = Date.now(); reg.update().catch(() => {}); } }; }).catch(() => {});
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    if (had && navigator.onLine) sw.controller.postMessage('check'); // 저장한 파일이 지워졌거나 어긋났으면 다시 채워 달라고 한다
+    refill = () => { if (navigator.onLine) sw.ready.then(r => r.active && r.active.postMessage('check')).catch(() => {}); };
+    refill();
   }
   const hot = WEB && window.claude && window.claude.hot;
   if (hot) {
