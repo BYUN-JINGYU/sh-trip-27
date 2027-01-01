@@ -398,10 +398,10 @@ const TripMap = (() => {
         if (this.avoid) { const [l, t, r, d] = this.avoid; dots.push([l + 2, t, r, d - 6]); } // 오른쪽 단추에 가리는 자리도 피한다
         const row = (y0, ty) => [['center', x], ['left', x - 10], ['right', x + 10]].map(([align, tx]) => { const l = tx - (align === 'center' ? tw / 2 : align === 'left' ? 0 : tw); return { align, x: tx, y: ty, b: [l - 5, y0, l + tw + 5, y0 + 4 + h] }; });
         const below = row(y + 17, y + 19 + sz * .6), above = row(y - 21 - h, y - 19 - sz * .6);
-        const right = { align: 'left', x: x + 21, y, b: [x + 17, y - h / 2 - 2, x + 26 + tw, y + h / 2 + 2] }, left = { align: 'right', x: x - 21, y, b: [x - 26 - tw, y - h / 2 - 2, x - 17, y + h / 2 + 2] };
+        const e = on ? 25 : 21, right = { align: 'left', x: x + e, y, b: [x + 17, y - h / 2 - 2, x + e + 5 + tw, y + h / 2 + 2] }, left = { align: 'right', x: x - e, y, b: [x - e - 5 - tw, y - h / 2 - 2, x - 17, y + h / 2 + 2] };
         const open = [below[0], right, left, below[1], below[2], ...above].filter(p => !hit(p.b, taken) && !hit(p.b, dots));
         // 화면 안에 다 들어오는 자리를 먼저 고른다
-        const put = on ? below[0] : open.find(p => p.b[0] >= 0 && p.b[2] <= this.w) || open[0] || (hit(below[0].b, taken) ? null : below[0]);
+        const put = open.find(p => p.b[0] >= 0 && p.b[2] <= this.w) || open[0] || (hit(below[0].b, taken) ? null : below[0]);
         if (put) { taken.push(put.b); out.set(m, put); }
       }
       return out;
