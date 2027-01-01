@@ -3,7 +3,7 @@
  * 저장 칸은 하나만 쓰고 덮어쓴다. 옛 칸을 지우는 도중에 앱이 꺼지면 다시 안 열리는 버그(WebKit 337323)를 피하려는 것이다.
  */
 'use strict';
-const VERSION = '1월 1일 bba4';
+const VERSION = '1월 1일 ed80';
 const CACHE = 'sh27';
 // 저장한 파일이 망가졌고 인터넷도 없을 때 보여 줄 화면. 호텔 중국어 주소와 비상 전화가 들어간다
 const RESCUE = "<!DOCTYPE html><html lang=ko><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>비상 안내<\/title><style>body{font:19px/1.55 system-ui;margin:24px;color:#11272c;background:#fff}h1{font-size:26px}h2{font-size:20px;margin:26px 0 6px}.z{font-size:27px;font-weight:700}a{color:#0c5561;font-size:22px;font-weight:700}<\/style><h1>저장한 일정을 열지 못했습니다<\/h1><p>인터넷에 연결한 뒤 이 화면을 다시 열어 주세요. 급하면 아래 호텔 주소를 택시 기사님께 보여 주세요.<\/p><div id=h><\/div><h2>비상 전화<\/h2><p><a href='tel:110'>경찰 110<\/a><\/p><p><a href='tel:120'>구급차 120<\/a><\/p><p><a href='tel:+8613816509503'>상하이 총영사관 긴급 전화 +86 138-1650-9503<\/a><\/p><p><a href='tel:+82232100404'>영사안전콜센터 +82 2-3210-0404<\/a><\/p><script>document.getElementById('h').innerHTML=[{\"id\":\"h1\",\"t\":\"3월 25일부터 28일까지 3박\",\"o\":[{\"id\":\"grand\",\"name\":\"그랜드 센트럴 호텔 상하이\",\"zh\":\"上海大酒店\",\"addr\":\"上海市黄浦区九江路505号\",\"tel\":\"+86 21-5353-8888\"}]}].map(s=>{let c={};try{c=JSON.parse(localStorage.getItem('sh27.hotel.'+s.id))||{}}catch(e){}const e=x=>String(x||'').replace(/[&<>]/g,m=>'&#'+m.charCodeAt()+';'),o=c.pick==='own'?c.own||{}:s.o.find(x=>x.id===c.pick)||s.o[0];return `<h2>${s.t}: ${e(o.name)}<\/h2><p class=z lang=zh-Hans>您好，请送我去这里。<br>${e(o.zh)}<br>${e(o.addr)}<br>${e(o.tel)}<\/p>`}).join('')<\/script><\/html>";

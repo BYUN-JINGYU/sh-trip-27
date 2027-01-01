@@ -157,10 +157,11 @@
   // 가족 위치: 앱끼리 주고받은 것(FAM)이 있으면 그것을, 없으면 메시지로 받아 붙여 넣은 것을 쓴다
   const FAM = WEB || typeof Family === 'undefined' ? null : Family, names = { mom: '엄마', dad: '아빠', me: '나', family: '가족' }, KIN = { me: ['자녀', '#1d7146'], mom: ['엄마', '#8a3b8f'], dad: ['아빠', '#2f5d9b'] };
   const ago = t => { const n = Math.floor((Date.now() - t) / 6e4); return n < 2 ? '방금' : n < 60 ? n + '분 전' : n < 1440 ? Math.floor(n / 60) + '시간 전' : Math.floor(n / 1440) + '일 전'; };
-  const kin = () => { const L = FAM && FAM.state.on ? Object.entries(FAM.state.peers).filter(([, p]) => !p.off).map(([r, p]) => ({ id: 'f-' + r, label: KIN[r][0], color: KIN[r][1], lat: p.lat, lng: p.lng, note: ago(p.t), when: `${ago(p.t) === '방금' ? '방금' : ago(p.t) + '에'} 잡힌 위치입니다.${p.acc > 60 ? ` 오차가 ${Math.round(p.acc / 10) * 10}m쯤 됩니다.` : ''}` })) : [], have = L.map(x => x.label); return [...L, ...store.get('people', []).filter(x => !have.includes(x.label))]; };
+  const kin = () => { const L = FAM && FAM.state.on ? ['mom', 'dad', 'me'].map(r => [r, FAM.state.peers[r]]).filter(([, p]) => p && !p.off).map(([r, p]) => ({ id: 'f-' + r, label: KIN[r][0], color: KIN[r][1], lat: p.lat, lng: p.lng, note: ago(p.t), when: `${ago(p.t) === '방금' ? '방금' : ago(p.t) + '에'} 잡힌 위치입니다.${p.acc > 60 ? ` 오차가 ${Math.round(p.acc / 10) * 10}m쯤 됩니다.` : ''}` })) : [], have = L.map(x => x.label); return [...L, ...store.get('people', []).filter(x => !have.includes(x.label))].map(Geo.view); };
+  const kinLine = p => { const m = distTo(p); return [p.note || p.when, distLine(p) || (m == null ? '' : `여기서 ${Geo.distText(m)}`)].filter(Boolean).join(', '); }; // 멀리 떨어져 있어도 거리는 보인다
   const spot = id => { const x = kin().find(p => p.id === id); return x ? { name: x.label + ' 위치', zh: '', lat: x.lat, lng: x.lng, about: x.when } : place(id); };
-  // 아이폰은 애플 지도와 고덕지도 가운데 고르게 하고, 안드로이드는 고덕지도로 바로 연다
-  const routeBtn = (id, p, cls = '') => Geo.isIOS ? btn('route', 'route', '길찾기', cls, `data-place="${id}"`) : link(Geo.links.amap(p, distTo(p) > 2500 ? 'bus' : 'walk'), 'route', '길찾기', cls);
+  // 앱에서는 고덕지도를 안에 띄운다. 미리 보기 웹에서는 아이폰은 지도 앱을 고르게 하고, 안드로이드는 고덕지도로 바로 연다
+  const routeBtn = (id, p, cls = '') => !WEB || Geo.isIOS ? btn('route', 'route', '길찾기', cls, `data-place="${id}"`) : link(Geo.links.amap(p, distTo(p) > 2500 ? 'bus' : 'walk'), 'route', '길찾기', cls);
 
   // ---- 오늘
   function nowCard(st, day) {
@@ -306,9 +307,11 @@
   }
   function mapButtons() {
     $('#map-days').innerHTML = daysBar(ui.mapDay, 'mapday') + `<button data-act="mapday" data-i="all" aria-pressed="${ui.mapDay === 'all'}">전체</button>`;
-    $('#map-btns').innerHTML = (WEB ? '' : `<button data-act="locate" aria-pressed="${ui.follow}" aria-label="내 위치 보기">${icon('locate')}내 위치</button>${FAM && FAM.state.on ? `<button data-act="family" aria-label="가족 위치 보기">${icon('people')}가족</button>` : ''}`)
+    $('#map-btns').innerHTML = (WEB ? '' : `<button data-act="locate" aria-pressed="${ui.follow}" aria-label="내 위치 보기">${icon('locate')}내 위치</button>${FAM && FAM.state.on ? `<button data-act="family" aria-label="가족 위치 보기">${icon('people')}가족</button>` : ''}${me() ? `<button data-act="gaode" aria-label="고덕지도로 보기">${icon('route')}고덕</button>` : ''}`)
       + `<button data-act="maphotel" aria-label="호텔 보기">${icon('hotel')}호텔</button><button data-act="toilets" aria-pressed="${!!(map && map.showToilets)}" aria-label="화장실 보기"><b>WC</b>화장실</button>`
       + `<button data-act="zoom" data-d="1" aria-label="크게">${icon('plus')}</button><button data-act="zoom" data-d="-1" aria-label="작게">${icon('minus')}</button>`;
+    const note = $('#map-note'); note.hidden = !Geo.state.shift;
+    if (Geo.state.shift) note.innerHTML = `<p><b>연습 중입니다.</b> <span>지금 계신 곳이 호텔 앞입니다.</span></p><button data-act="endpractice">끝내기</button>`;
     if (map) { const r = $('#map-btns').getBoundingClientRect(); map.avoid = [r.left, r.top, r.right, r.bottom]; map.draw(); }
   }
   async function renderMap() {
@@ -332,11 +335,13 @@
   let asked = null, warned = 0;
   Geo.state.gcj = store.get('gcj', false);
   Geo.on((s, why) => {
+    if (why === 'pos' && s.shift && inMap(s.real)) endPractice('상하이에 오셔서 연습을 끝냈습니다');
+    if ($('#ck-gps') && why !== 'turn') { gpsRow(); if (why === 'err') { asked = null; return; } } // 폰 점검 화면에서는 그 줄에만 적는다
     const other = dlg.open && !$('#locmsg'); // 택시 카드처럼 다른 창이 떠 있으면 덮지 않고 짧게만 알린다
     if (s.pos && why !== 'err') {
       if (map) { map.setMe(s.pos); if (why === 'pos' && ui.follow && ui.tab === 'map' && !map._animating) map.moveTo(s.pos.lat, s.pos.lng, map.z, true); }
-      if (why === 'pos' && FAM) FAM.offer(s.pos);
-      if (why === 'pos' && asked) { const f = asked; asked = null; f(s.pos); }
+      if (why === 'pos' && FAM) FAM.offer(s.real); // 연습 중에도 가족에게는 실제 위치를 보낸다
+      if (why === 'pos' && asked) { const f = asked; asked = null; f(s.real); }
       const el = $('#card-dist'); if (el && map && map.selected) el.textContent = distLine(spot(map.selected)) || '';
       if (ui.tab === 'today' && !ui.placed) { ui.placed = true; renderToday(); }
     } else if (s.err === 'denied') { asked = null; ui.follow = false; if (ui.tab === 'map') mapButtons(); if (other) toast('위치 사용이 꺼져 있습니다. 지도에서 "내 위치"를 누르면 켜는 방법이 나옵니다'); else sheet(DENIED()); }
@@ -354,10 +359,68 @@
     if (WEB) { toast('내 위치는 홈 화면에 추가한 앱에서 볼 수 있습니다'); return; }
     Geo.compass(); asked = then || null;
     const fresh = Geo.state.pos && Date.now() - Geo.state.pos.t < 60000;
-    if (fresh && then) { asked = null; then(Geo.state.pos); }
-    else if (then && !(dlg.open && $('#locmsg'))) toast('위치를 찾고 있습니다'); // 위치 보내기 창에는 같은 말이 이미 있다
+    if (fresh && then) { asked = null; then(Geo.state.real); }
+    else if (then && !$('#locmsg, #ck-gps')) toast('위치를 찾고 있습니다'); // 위치 보내기 창에는 같은 말이 이미 있다
     if (!fresh) Geo.stop(); // 앱을 열 때 켜 둔 찾기는 25초 안내가 이미 지났으므로 새로 시작한다
     Geo.start();
+  }
+
+  // ---- 한국에서 연습하기: 지금 계신 곳을 호텔 앞으로 놓고 지도를 본다. 화면에만 그렇게 그리고, 상하이에 도착하면 저절로 끝난다
+  function follow() { const p = Geo.state.pos; ui.follow = true; mapButtons(); map.setMe(p); map.moveTo(p.lat, p.lng, Math.max(map.z, 15.8)); if (p.acc > 900) toast('대략적인 위치만 보입니다. 폰 설정에서 "정확한 위치"를 켜 주세요'); }
+  function endPractice(why) { Geo.practice(null); ui.follow = false; mapButtons(); selectPlace(null); refreshMap(true); toast(why); }
+  /** 지도 밖에서 '내 위치'나 '가족'을 눌렀을 때. 위치가 잡혔는지 알려 주고, 한국에서도 지도를 시험해 볼 수 있게 한다 */
+  function away() {
+    const p = Geo.state.real, h = hotelToday(), L = kin(), rough = p && p.acc > 900;
+    sheet(`<h2>${!p ? '가족 위치가 들어옵니다' : rough ? '대략적인 위치만 잡힙니다' : '위치가 잘 잡힙니다'}</h2>
+      ${p ? `<p>${h.lat ? `상하이 호텔에서 ${Geo.distText(Geo.distance(p, h))} 떨어진 곳에 계십니다. ` : ''}오차는 약 ${Math.round(p.acc)}m입니다.${rough ? ' 폰 설정에서 "정확한 위치"를 켜 주세요.' : ''}</p>` : ''}
+      ${L.length ? `<p style="margin-top:.5rem">${p ? '가족 위치도 들어옵니다. ' : ''}${L.map(x => `<b>${esc(x.label)}</b> ${esc(kinLine(x))}`).join(' / ')}</p>` : ''}
+      <p style="margin-top:.5rem">이 지도에는 상하이와 우전만 들어 있어서, 여기서는 점이 보이지 않습니다. 지금 계신 곳을 상하이 호텔 앞이라고 치고 미리 걸어 볼 수 있습니다.</p>
+      <div class="btns">${btn('practice', 'locate', '상하이인 것처럼 연습하기', 'main')}${btn('phonecheck', 'check', '폰 점검하기')}${p ? link(Geo.links.check(p), 'map', '지금 자리가 맞는지 보기', 'line') : ''}</div>`);
+  }
+
+  // ---- 폰 점검: 떠나기 전에 세 폰에서, 중국에서 쓸 것이 다 되는지 한 번에 본다
+  const put = (k, s, t, more = '') => { const e = $('#ck-' + k); if (!e) return; e.dataset.s = s; e.innerHTML = `<span class="mk" aria-hidden="true">${s === 'ok' ? icon('check') : s === 'no' ? icon('close') : ''}</span><div><b>${CHECKS[k]}</b><small>${t}</small>${more}</div>`; };
+  const CHECKS = { home: '홈 화면 아이콘', save: '인터넷 없이 열기', gps: '내 위치(GPS)', fam: '가족 위치', gd: '고덕지도' };
+  function gpsRow() {
+    const s = Geo.state, p = s.real, help = btn('gpshelp', '', '켜는 방법', 'line small');
+    if (s.err === 'denied') put('gps', 'no', '위치 사용이 꺼져 있습니다.', help);
+    else if (s.err === 'unsupported') put('gps', 'no', '이 브라우저는 위치 기능이 없습니다.');
+    else if (p && Date.now() - p.t < 60000) put('gps', p.acc > 900 ? 'no' : 'ok', p.acc > 900 ? `대략적인 위치만 잡힙니다(오차 ${Geo.distText(p.acc)}). "정확한 위치"를 켜 주세요.` : `잡혔습니다. 오차는 약 ${Math.round(p.acc)}m입니다.${p.acc > 100 ? ' 건물 밖에서는 더 정확해집니다.' : ''}`, p.acc > 900 ? help : btn(...(inMap(p) ? ['locate', 'map', '지도에서 보기'] : ['practice', 'locate', '지도에서 연습하기']), 'line small'));
+    else if (s.err) put('gps', 'wait', '아직 찾지 못했습니다. 건물 밖이나 하늘이 트인 곳에서 1~2분 기다려 주세요.', help);
+    else put('gps', 'wait', '찾고 있습니다. 위치를 묻는 창이 뜨면 허용해 주세요.');
+  }
+  const famRow = () => FAM.state.on ? put('fam', FAM.up() ? 'ok' : navigator.onLine ? 'wait' : 'off', esc(famLine())) : put('fam', 'off', '꺼져 있습니다. 쓰려면 세 폰에 같은 암호를 넣어야 합니다.', btn('famset', 'people', '켜기', 'line small'));
+  async function saveRow() { const [s, t] = await offlineState(); put('save', s, t); if (s !== 'ok' && $('#ck-save')) setTimeout(saveRow, 3000); }
+  function phoneCheck() {
+    sheet(`<h2>폰 점검</h2><p>떠나기 전에 세 폰에서 한 번씩 해 보세요.</p><ul class="chk">${Object.keys(CHECKS).filter(k => k !== 'gd' || me()).map(k => `<li id="ck-${k}"></li>`).join('')}</ul>
+      <h3 style="margin-top:1.3rem">중국처럼 인터넷을 끊고 해 보기</h3><ol class="quick" style="margin-top:.5rem"><li>와이파이와 모바일 데이터를 끕니다.</li><li>홈 화면의 아이콘으로 이 앱을 다시 엽니다.</li><li>밖에 나가 지도에서 "내 위치"를 누르고 "상하이인 것처럼 연습하기"를 고릅니다.</li><li>일정과 지도, 사진이 열리고 파란 점이 걷는 대로 움직이면 됩니다.</li></ol>
+      <p class="fine">가족 위치${me() ? '와 고덕지도' : ''}만 인터넷이 있어야 합니다. 해 본 뒤에는 와이파이와 데이터를 다시 켜 주세요.</p>`);
+    put('home', INSTALLED ? 'ok' : 'no', INSTALLED ? '홈 화면에서 열었습니다.' : '지금은 인터넷 브라우저로 열려 있습니다. 홈 화면에 추가하고, 그 아이콘으로 다시 열어 점검하세요.', INSTALLED ? '' : btn('install', 'plus', '추가하는 방법', 'line small'));
+    put('save', 'wait', '확인하고 있습니다.'); saveRow(); famRow(); gpsRow(); locate(gpsRow);
+    if (!me()) return;
+    if (!navigator.onLine) return put('gd', 'off', '인터넷이 꺼져 있어 확인하지 못했습니다.');
+    put('gd', 'wait', '확인하고 있습니다.'); const stop = new AbortController(), late = setTimeout(() => stop.abort(), 12000);
+    fetch(Geo.links.embed(hotelToday()), { mode: 'no-cors', cache: 'no-store', referrerPolicy: 'no-referrer', signal: stop.signal }).then(() => put('gd', 'ok', '열립니다.', btn('gaode', 'route', '열어 보기', 'line small')), () => put('gd', 'no', '열리지 않습니다. 인터넷 연결을 확인해 주세요.')).finally(() => clearTimeout(late));
+  }
+
+  // ---- 고덕지도: 고덕이 누구나 웹에 넣을 수 있게 내놓은 주소(嵌入地图)를 앱 안에 띄운다. 가입과 키가 필요 없고, 인터넷이 있어야 한다
+  const WAYS = [['walk', '걷기'], ['bus', '지하철, 버스'], ['car', '택시']];
+  function gaode(id, way) {
+    const pos = Geo.state.pos, live = !!pos && inMap(pos), h = hotelToday(), from = live ? { lat: pos.lat, lng: pos.lng, name: '내 위치' } : { ...h, name: '호텔' }; from.tag = from.name;
+    const L = [...kin().filter(inMap), ...markersFor(ui.mapDay)].map(x => ({ id: x.id, name: x.label, lat: x.lat, lng: x.lng }));
+    const st = status(), want = id || (map && map.selected) || (st.phase === 'trip' && st.next ? st.next.place : ''), p = want && spot(want);
+    let to = p && p.lat ? L.find(x => x.id === want || samePlace(x, p)) : null;
+    if (!to && p && p.lat) L.unshift(to = { id: want, name: p.short || p.name, lat: p.lat, lng: p.lng });
+    to = to || L.find(x => !samePlace(x, h) && Geo.distance(x, from) < 15000) || L[0]; if (!to || !from.lat) return toast('지도에 표시할 곳이 없습니다');
+    const d = Geo.distance(from, to), here = d < 30, z = spot(to.id); to.tag = [to.name, z && z.zh].filter(Boolean).join(' '); way = way || (d > 60000 ? 'car' : d > 2500 ? 'bus' : 'walk');
+    full(`<div class="gd"><div class="top"><button class="btn line small" data-act="close">${icon('back')}<span>닫기</span></button><h1>고덕지도</h1>${btn('gaode', 'locate', '내 위치 새로', 'line small', `data-place="${esc(to.id)}" data-way="${way}" data-again="1"`)}</div>
+      <div class="pick" role="group" aria-label="갈 곳 고르기">${L.map(x => `<button data-act="gaode" data-place="${esc(x.id)}" aria-pressed="${x === to}">${esc(x.name)}</button>`).join('')}</div>
+      <p class="fromto">${here ? `${esc(to.name)} 자리입니다` : `${from.name}에서 ${esc(to.name)}까지 직선으로 ${Geo.distText(d)}`}${Geo.state.shift ? ' (연습 중)' : ''}</p>
+      ${here ? '' : `<div class="pick" role="group" aria-label="가는 방법 고르기">${WAYS.map(([k, n]) => `<button data-act="gaode" data-place="${esc(to.id)}" data-way="${k}" aria-pressed="${k === way}">${n}</button>`).join('')}</div>`}
+      <div class="gdmap">${navigator.onLine ? `<p>고덕지도를 불러오고 있습니다. 오래 안 나오면 인터넷 연결을 확인해 주세요.</p><iframe title="고덕지도" src="${esc(Geo.links.embed(to, way, here ? null : from))}" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" allowfullscreen></iframe>` : '<p>인터넷이 없어서 고덕지도를 열 수 없습니다. 이 앱의 지도는 인터넷 없이도 됩니다.</p>'}</div>
+      <div class="btns keep">${link(Geo.links.amap(to, way, live && !Geo.state.shift ? null : from), 'route', '고덕지도 앱으로', 'main small')}${Geo.isIOS ? btn('maps', '', '애플 지도로', 'small', `data-place="${esc(to.id)}"`) : ''}</div>
+      <p class="fine">지도에 나오는 <span class="zh">分钟</span>은 분, <span class="zh">公里</span>는 km, <span class="zh">米</span>는 m입니다. 인터넷이 있어야 하고, 출발지와 갈 곳의 위치가 고덕지도(중국 회사)에 전해집니다.</p></div>`);
+    dlg.querySelectorAll('.pick [aria-pressed="true"]').forEach(e => { e.parentNode.scrollLeft = e.offsetLeft - (e.parentNode.clientWidth - e.offsetWidth) / 2; });
   }
 
   // ---- 해설과 낭독
@@ -425,6 +488,7 @@
       <section class="sec"><h2>중국어로 보여주기</h2><p>누르면 큰 글씨로 바뀌고, 소리로도 들려줄 수 있습니다.</p><div class="grid2">${P.map((g, i) => btn('phrases', g.icon, esc(g.title), 'small', `data-i="${i}"`)).join('')}</div></section>
       <section class="sec"><h2>비상 연락처</h2><ul class="list">${T.contacts.filter(c => me() || c.main).map(c => `<li><a class="tel" href="tel:${esc(c.num.replace(/[^+\d]/g, ''))}">${icon('call')}<span><b>${esc(c.name)}</b><small>${esc(c.note)}</small></span><span class="num">${esc(c.num)}</span></a></li>`).join('')}</ul></section>
       ${me() ? `<section class="sec"><h2>위안을 원으로</h2><div class="panel"><label class="field" style="margin:0"><span>위안 금액</span><input id="cny" type="number" inputmode="decimal" placeholder="예: 488"></label><p class="when num" id="krw" style="margin-top:.5rem;font-size:1.3rem;font-weight:800">0원</p><p class="fine">1위안 = ${T.budget.rate}원으로 계산합니다.</p></div></section>` : ''}
+      ${WEB ? '' : `<section class="sec"><h2>폰 점검</h2><p>인터넷 없이 열리는지, 위치가 잡히는지 한 번에 봅니다.</p><div class="btns">${btn('phonecheck', 'check', '폰 점검하기')}</div></section>`}
       <div style="height:1.4rem"></div>`;
   }
   function taxi(id) {
@@ -475,7 +539,7 @@
     const done = store.get('done', {}), isLeft = p => !done['prep:' + p.id], left = T.prep.filter(isLeft).length, B = T.budget, today = cnDate(now());
     const won = r => r.krw || r.cny * B.rate, sum = B.rows.filter(r => !r.opt).reduce((n, r) => n + won(r), 0), extra = B.rows.filter(r => r.opt).reduce((n, r) => n + won(r), 0);
     const packLeft = c => c.items.filter(x => !done['pack:' + x]).length;
-    const job = p => `<li>${checkRow('prep:' + p.id, `<b>${esc(p.title)}</b><small>${esc(p.when)}</small>`)}<details class="how"><summary>방법 보기</summary><p>${esc(p.how)}</p>${p.msg ? `<p class="msg zh" lang="zh-Hans">${esc(p.msg.zh)}</p>${btn('copymsg', '', '중국어 글 복사하기', 'line small', `data-id="${p.id}"`)}<p class="fine">${esc(p.msg.ko)}</p>` : ''}${p.url ? `<p><a href="${esc(p.url)}" target="_blank" rel="noopener">관련 페이지 열기</a></p>` : ''}</details></li>`;
+    const job = p => `<li>${checkRow('prep:' + p.id, `<b>${esc(p.title)}</b><small>${esc(p.when)}</small>`)}<details class="how"><summary>방법 보기</summary><p>${esc(p.how)}</p>${p.go && !WEB ? btn(p.go[0], p.go[1], esc(p.go[2]), 'line small') : ''}${p.msg ? `<p class="msg zh" lang="zh-Hans">${esc(p.msg.zh)}</p>${btn('copymsg', '', '중국어 글 복사하기', 'line small', `data-id="${p.id}"`)}<p class="fine">${esc(p.msg.ko)}</p>` : ''}${p.url ? `<p><a href="${esc(p.url)}" target="_blank" rel="noopener">관련 페이지 열기</a></p>` : ''}</details></li>`;
     // 남은 일이 있는 첫 묶음과, 때가 된 묶음을 펼쳐 둔다
     let first = true, from = '';
     const stages = STAGES.map(([to, name], i) => {
@@ -558,12 +622,12 @@
   }
   async function famStart(code) {
     if (!await FAM.start(code, role, store.get('famseen', {}))) return false;
-    store.set('fam', FAM.state.code); if (Geo.state.pos) FAM.offer(Geo.state.pos, true); mapButtons(); return true;
+    store.set('fam', FAM.state.code); if (Geo.state.real) FAM.offer(Geo.state.real, true); mapButtons(); return true;
   }
   if (FAM) FAM.on(s => {
     if (s.on) store.set('famseen', s.peers);
     if (map) { map.setPeople(kin()); if (/^f-/.test(map.selected || '')) selectPlace(kin().some(p => p.id === map.selected) ? map.selected : null); }
-    const e = $('#famstate'); if (e) e.textContent = famLine();
+    const e = $('#famstate'); if (e) e.textContent = famLine(); if ($('#ck-fam')) famRow();
   });
   function pickRole() {
     full(`<div class="reader d1" style="padding-top:calc(var(--safe-t) + 2rem)"><h1>누가 쓰는 폰인가요?</h1><p style="margin-top:.4rem">고른 사람에 맞춰 화면이 바뀝니다. 나중에 설정에서 바꿀 수 있습니다.</p><div class="pick"><button data-act="role" data-r="mom">엄마<small>큰 글씨, 간단한 화면</small></button><button data-act="role" data-r="dad">아빠<small>큰 글씨, 간단한 화면</small></button><button data-act="role" data-r="me">나<small>일정 고치기, 준비 목록, 자세한 해설</small></button></div></div>`);
@@ -579,14 +643,15 @@
       ${WEB ? '<p class="fine" style="margin-top:1rem">이 웹 화면에서는 위치를 쓸 수 없습니다. 내 위치와 가족 위치는 홈 화면에 추가한 앱의 지도에서 볼 수 있습니다.</p>' : `<h3 style="margin-top:1.2rem">가족 위치 함께 보기</h3><p class="fine">${esc(famLine())}</p><div class="btns keep">${btn('famset', 'people', FAM.state.on ? '암호 보기, 끄기' : '켜기', 'line small')}</div>
       <h3 style="margin-top:1.2rem">인터넷 없이 쓸 준비</h3><p id="offstate">확인하고 있습니다</p>${INSTALLED ? '' : `<div class="btns keep">${btn('install', 'plus', '홈 화면에 추가하는 방법', 'line small')}</div>`}<p class="fine">일정 버전 ${esc(T.version || '시험판')}. 세 사람 폰의 버전이 같은지 떠나기 전에 확인하세요.</p>
       <h3 style="margin-top:1.2rem">내 위치 맞추기</h3><p class="fine">파란 점이 실제 자리에서 500m쯤 어긋나 있을 때만 누르세요.</p><div class="btns keep">${btn('gcj', 'locate', Geo.state.gcj ? '보정 끄기 (지금 켜짐)' : '위치 보정 켜기', 'line small')}</div>`}`);
-    if (!WEB) offlineState().then(t => { const e = $('#offstate'); if (e) e.innerHTML = t; });
+    if (!WEB) offlineState().then(([, t]) => { const e = $('#offstate'); if (e) e.innerHTML = t; });
   }
   async function offlineState() {
-    if (!('serviceWorker' in navigator) || !window.caches) return '이 브라우저에서는 저장할 수 없습니다.';
+    if (!('serviceWorker' in navigator) || !window.caches) return ['no', '이 브라우저에서는 저장할 수 없습니다.'];
     const have = new Set((await (await caches.open('sh27')).keys()).map(r => r.url)), miss = a => a.filter(n => !have.has(new URL(n, location.href).href)).length;
     const ok = !miss(['data/trip.json', 'data/guide.json', 'data/map.json', 'js/app.js']), all = Object.values(PIC).map(p => p.src), left = miss(all);
-    if (ok && left) { refill(); return `<b style="color:var(--ok)">일정은 완료.</b> 인터넷이 없어도 일정, 지도, 해설이 모두 열립니다. 사진은 ${all.length}장 가운데 ${left}장이 남았습니다. 와이파이에 연결한 채로 1분쯤 켜 두세요.`; }
-    return ok ? `<b style="color:var(--ok)">완료.</b> 인터넷이 없어도 일정, 지도, 해설, 사진이 모두 열립니다.${INSTALLED ? '' : ' 홈 화면에 추가한 뒤 그 아이콘으로 한 번 더 열어 주세요.'}` : '<b>아직입니다.</b> 와이파이에 연결한 채로 1분쯤 켜 두세요.';
+    if (left || !ok) refill();
+    if (ok && left) return ['wait', `<b style="color:var(--ok)">일정은 완료.</b> 인터넷이 없어도 일정, 지도, 해설이 모두 열립니다. 사진은 ${all.length}장 가운데 ${left}장이 남았습니다. 와이파이에 연결한 채로 1분쯤 켜 두세요.`];
+    return ok ? ['ok', `<b style="color:var(--ok)">완료.</b> 인터넷이 없어도 일정, 지도, 해설, 사진이 모두 열립니다.${INSTALLED ? '' : ' 홈 화면에 추가한 뒤 그 아이콘으로 한 번 더 열어 주세요.'}`] : ['wait', '<b>아직입니다.</b> 와이파이에 연결한 채로 1분쯤 켜 두세요.'];
   }
   let promptEvent = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; if (ui.tab === 'today') renderToday(); });
@@ -604,8 +669,12 @@
     mapday: d => { ui.mapDay = d.i === 'all' ? 'all' : +d.i; ui.follow = false; selectPlace(null); refreshMap(true); mapButtons(); },
     zoom: d => map && map.zoomBy(+d.d), uncard: () => selectPlace(null), toilets: () => { if (!map) return; map.setToilets(!map.showToilets); if (map.showToilets && map.z < 14.6) map.zoomBy(14.8 - map.z); mapButtons(); },
     maphotel: () => { const h = hotelToday(); if (map && h.lat) { refreshMap(); selectPlace(h.slot, true); } },
-    locate: () => locate(p => loadMap().then(() => { if (!inMap(p)) { toast('지금은 지도 밖입니다. 상하이에 도착하면 파란 점이 나타납니다'); return; } ui.follow = true; mapButtons(); map.setMe(p); map.moveTo(p.lat, p.lng, Math.max(map.z, 15.8)); if (p.acc > 900) toast('대략적인 위치만 보입니다. 폰 설정에서 "정확한 위치"를 켜 주세요'); }, () => {})), // 지도 파일을 다 읽기 전에 눌러도 읽은 뒤에 움직인다
-    route: d => { const p = spot(d.place), far = distTo(p) > 2500; sheet(`<h2>${esc(p.name)}까지 길찾기</h2><p>${far ? '대중교통' : '걷는'} 길을 엽니다. 도착점이 500m쯤 어긋나 보이면 중국어 이름으로 찾으세요.</p><div class="btns">${link(Geo.links.apple(p, far ? 'r' : 'w'), 'route', '애플 지도', 'main')}${link(Geo.links.amap(p, far ? 'bus' : 'walk'), 'route', '고덕지도')}${p.zh ? link(Geo.links.appleName(p), '', '애플 지도에서 중국어 이름으로 찾기', 'line') : ''}</div>`); },
+    locate: () => locate(() => loadMap().then(() => { if (!inMap(Geo.state.pos)) return away(); if (ui.tab !== 'map') acts.tab({ tab: 'map' }); if (dlg.open) dlg.close(); follow(); }, () => {})), // 지도 파일을 다 읽기 전에 눌러도 읽은 뒤에 움직인다
+    practice: () => locate(p => { const h = hotelToday(); Geo.practice(p, h.lat ? h : T.hotels[0].options[0]); if (dlg.open) dlg.close(); ui.follow = false; go('map'); renderMap().then(() => { selectPlace(null); refreshMap(); follow(); toast('걸어 보세요. 파란 점이 따라 움직입니다'); }, () => {}); }),
+    endpractice: () => endPractice('연습을 끝냈습니다'), phonecheck: () => phoneCheck(), gpshelp: () => sheet(DENIED()),
+    gaode: d => d.again ? locate(() => gaode(d.place, d.way)) : gaode(d.place, d.way),
+    route: d => WEB ? acts.maps(d) : gaode(d.place),
+    maps: d => { const p = spot(d.place), far = distTo(p) > 2500; sheet(`<h2>${esc(p.name)}까지 길찾기</h2><p>${far ? '대중교통' : '걷는'} 길을 엽니다. 도착점이 500m쯤 어긋나 보이면 중국어 이름으로 찾으세요.</p><div class="btns">${link(Geo.links.apple(p, far ? 'r' : 'w'), 'route', '애플 지도', 'main')}${link(Geo.links.amap(p, far ? 'bus' : 'walk'), 'route', '고덕지도')}${p.zh ? link(Geo.links.appleName(p), '', '애플 지도에서 중국어 이름으로 찾기', 'line') : ''}</div>`); },
     taxi: d => taxi(d.place), photo: d => photo(d.set, d.id), read: d => readGuide(d.id), daytales: d => dayTales(d.id), order: d => order(d.id), play: d => { if (Speech.on) return Speech.stop(); if (Geo.isIOS && !ui.muteTip) { ui.muteTip = true; toast('소리가 안 나면 아이폰의 무음 모드를 꺼 주세요'); } Speech.read(d.src || SRC); },
     tales: d => { ui.open = d.id; renderToday(); const e = $(`#s-${d.id} .tales`); if (e) e.scrollIntoView({ block: 'start' }); },
     fold: d => { Speech.stop(); ui.open = null; renderToday(); const e = $('#s-' + d.id); if (e) e.scrollIntoView({ block: 'start' }); },
@@ -614,7 +683,7 @@
     phrase: d => phrase(d.zh, d.ko, d.py), settings, install: () => { if (promptEvent && !INAPP && !SAMSUNG) { promptEvent.prompt(); promptEvent = null; } else sheet(INSTALL()); }, noinstall: () => { store.set('noinstall', true); renderToday(); },
     role: d => { role = d.r; store.set('role', role); if (dlg.open) dlg.close(); applyRole(); if (FAM && FAM.state.on) famStart(FAM.state.code); if (!me() && !store.get('child') && !WEB) toast('설정에서 자녀 전화번호를 넣어 주세요'); },
     size: d => { store.set('size', +d.n); const y = dlg.scrollTop; applyRole(); settings(); dlg.scrollTop = y; },
-    gcj: () => { Geo.state.gcj = !Geo.state.gcj; store.set('gcj', Geo.state.gcj); Geo.stop(); Geo.state.pos = null; Geo.start(); dlg.close(); toast(Geo.state.gcj ? '위치 보정을 켰습니다' : '위치 보정을 껐습니다'); },
+    gcj: () => { Geo.state.gcj = !Geo.state.gcj; store.set('gcj', Geo.state.gcj); Geo.stop(); Geo.practice(null); Geo.state.pos = Geo.state.real = null; mapButtons(); Geo.start(); dlg.close(); toast(Geo.state.gcj ? '위치 보정을 켰습니다' : '위치 보정을 껐습니다'); },
     lost: () => { const h = hotelToday(), child = store.get('child', ''); sheet(`<h2>괜찮습니다. 그 자리에 계세요</h2><ol class="quick" style="margin-top:.8rem"><li>움직이지 말고 가까운 가게나 지하철역 안내소 앞에 서 계세요</li><li>${child ? `아래 버튼으로 전화하${WEB ? '세요' : '거나 위치를 보내 주세요'}` : `카카오톡으로 전화하${WEB ? '세요' : '거나 아래 버튼으로 위치를 보내 주세요'}`}</li><li>연락이 안 되면 택시를 타고 호텔로 가시면 됩니다</li></ol><div class="btns">${child ? `<a class="btn main" href="tel:${esc(child)}">${icon('call')}<span>자녀에게 전화하기</span></a>` : ''}${WEB ? '' : btn('sendloc', 'send', '내 위치 보내기')}${btn('taxi', 'taxi', '호텔로 가는 택시 카드', '', `data-place="${h.slot}"`)}${btn('phrase', 'chat', '지나가는 분께 도움 청하기', '', `data-zh="我和家人走散了。请帮我给这家酒店打电话：${esc(h.zh)} ${esc(h.tel)}" data-ko="가족과 떨어졌어요. 이 호텔에 전화해 주세요." data-py=""`)}</div>`); },
     sendloc: () => { sheet('<h2>내 위치 보내기</h2><p id="locmsg" style="margin-top:.6rem">위치를 찾고 있습니다. 건물 밖에서 더 잘 잡힙니다.</p><div class="btns" id="locbtn"></div>'); locate(p => {
       const m = $('#locmsg'); if (!m) return; const text = `${names[role] || ''} 여기 ${Geo.links.pin(p.lat, p.lng)}`, child = store.get('child', '');
@@ -629,9 +698,9 @@
     famoff: async () => { dlg.close(); store.set('fam', ''); store.set('famseen', {}); await FAM.quit(); if (map) map.setPeople(kin()); mapButtons(); toast('가족 위치를 껐습니다'); },
     famshare: () => navigator.share({ text: famText() }).catch(() => {}), famcopy: async () => { try { await navigator.clipboard.writeText(FAM.state.code); toast('복사했습니다'); } catch (_) { toast('복사하지 못했습니다. 암호를 길게 눌러 복사해 주세요'); } },
     kin: d => selectPlace(d.place, true),
-    family: async () => { if (dlg.open) dlg.close(); const L = kin(); if (!L.length) return famSet(); go('map'); await renderMap(); ui.follow = false; mapButtons(); refreshMap();
-      const pts = [...L, ...(Geo.state.pos ? [Geo.state.pos] : [])].map(p => [p.lat, p.lng]); map.fit(pts, { t: 130, r: 90, b: 230, l: 50 }, 17); map.select(null);
-      const c = $('#map-card'); c.hidden = false; c.innerHTML = `<button class="x" data-act="uncard" aria-label="닫기">${icon('close')}</button><h2>가족 위치</h2><ul class="kin">${L.map(p => `<li><button data-act="kin" data-place="${p.id}"><b style="background:${p.color}">${esc(p.label)}</b><span>${esc(p.note || p.when)}${Geo.state.pos ? `, ${distLine(p)}` : ''}</span>${icon('next')}</button></li>`).join('')}</ul>`; },
+    family: async () => { if (dlg.open) dlg.close(); const L = kin(); if (!L.length) return famSet(); const all = [...L, ...(Geo.state.pos ? [Geo.state.pos] : [])], pts = all.filter(inMap).map(p => [p.lat, p.lng]); if (!pts.length) return away(); go('map'); await renderMap(); ui.follow = false; mapButtons(); refreshMap();
+      map.fit(pts, { t: 130, r: 90, b: 230, l: 50 }, 17); map.select(null);
+      const c = $('#map-card'); c.hidden = false; c.innerHTML = `<button class="x" data-act="uncard" aria-label="닫기">${icon('close')}</button><h2>가족 위치</h2><ul class="kin">${L.map(p => `<li><button data-act="kin" data-place="${p.id}"><b style="background:${p.color}">${esc(p.label)}</b><span>${esc(kinLine(p))}</span>${icon('next')}</button></li>`).join('')}</ul>`; },
     getloc: () => sheet(`<h2>받은 위치를 지도에 표시</h2><p>부모님이 보낸 위치 메시지를 복사해 아래에 붙여 넣으세요.</p><label class="field"><span>받은 메시지</span><textarea id="locin" rows="3"></textarea></label><div class="btns">${btn('putloc', 'map', '지도에 표시', 'main')}</div>`),
     putloc: () => { const t = $('#locin').value.replace(/%2C/gi, ','), m = t.match(/(\d{3}\.\d{3,}),\s*(\d{2}\.\d{3,})/); if (!m) return toast('메시지에서 위치를 찾지 못했습니다'); const [lat, lng] = /coordinate=(gaode|autonavi)/.test(t) ? Geo.toWgs(+m[2], +m[1]) : [+m[2], +m[1]], label = /아빠/.test(t) ? '아빠' : '엄마', pp = store.get('people', []).filter(x => x.label !== label); pp.push({ id: 'p-' + label, label, lat, lng, color: label === '아빠' ? '#2f5d9b' : '#8a3b8f', when: `${dateKo(cnDate(now()))} ${new Date(now() + 8 * 3600e3).toISOString().slice(11, 16)}에 받음 (중국 시간)` }); store.set('people', pp); dlg.close(); go('map'); renderMap().then(() => { refreshMap(); selectPlace('p-' + label, true); }); },
     edit: d => { const s = find(d.id); sheet(`<h2>${esc(s.title)}</h2>${s.fixed ? '<p class="chip warn">출발이나 예약이 정해진 시각이라, 여기서 바꿔도 실제 시각은 그대로입니다</p>' : ''}<label class="field"><span>시작 시각</span><input id="e-t" type="time" value="${s.t}"></label><label class="field"><span>메모</span><textarea id="e-m" rows="3">${esc(s.memo || '')}</textarea></label><div class="btns keep">${btn('saveedit', 'check', '저장', 'main', `data-id="${s.id}"`)}${s.own ? btn('del', '', '이 일정 지우기', 'line', `data-id="${s.id}"`) : btn('skip', '', s.skip ? '다시 넣기' : '건너뛰기', 'line', `data-id="${s.id}"`)}</div>`); },
