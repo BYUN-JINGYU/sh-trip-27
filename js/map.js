@@ -214,7 +214,7 @@ const TripMap = (() => {
       const edge = (this.edges || []).find(e => p[0] > e.box[0] - 6 && p[0] < e.box[2] + 6 && p[1] > e.box[1] - 6 && p[1] < e.box[3] + 6);
       if (edge && this.opts.onEdge) { this.opts.onEdge(edge.m); return; }
       for (const m of [...this.markers, ...this.people]) {
-        const [x, y] = this.toScreen(m.x, m.y), d = Math.hypot(x - p[0], y - p[1]);
+        const [x, y] = m.hx == null ? this.toScreen(m.x, m.y) : [m.hx, m.hy], d = Math.hypot(x - p[0], y - p[1]);
         if (d < bd) { bd = d; best = m; }
       }
       if (this.opts.onTap) this.opts.onTap(best, this.unproject(...this.toWorld(p[0], p[1])));
@@ -457,11 +457,19 @@ const TripMap = (() => {
         }
       }
       this._edges(c, boxes);
+      const R = 21, near = [];
       for (const p of this.people) {
-        const [x, y] = this.toScreen(p.x, p.y);
-        c.beginPath(); c.arc(x, y, 20, 0, 7); c.fillStyle = p.color || '#7a3b8f'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
-        c.fillStyle = '#fff'; c.font = `800 13px ${this.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.label, x, y + .5);
+        const [x, y] = this.toScreen(p.x, p.y); Object.assign(p, { px: x, py: y });
+        const g = near.find(q => Math.abs(q[0].px - x) < 2 * R + 2 && Math.abs(q[0].py - y) < 2 * R + 2); if (g) g.push(p); else near.push([p]);
       }
+      for (const g of near) g.forEach((p, k) => {
+        const x = p.hx = g[0].px + (k - (g.length - 1) / 2) * (2 * R + 5), y = p.hy = g[0].py - R - 17, on = p.id === this.selected;
+        c.save(); c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 5; c.shadowOffsetY = 2; c.fillStyle = p.color || '#7a3b8f';
+        const a = Math.atan2(p.py - y, p.px - x), d = .42; c.beginPath(); c.moveTo(p.px, p.py); c.lineTo(x + R * Math.cos(a - d), y + R * Math.sin(a - d)); c.arc(x, y, R, a - d, a + d, true); c.closePath(); c.fill(); c.restore();
+        c.lineWidth = on ? 4 : 2.5; c.strokeStyle = '#fff'; c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke(); c.beginPath(); c.arc(p.px, p.py, 4, 0, 7); c.fillStyle = '#fff'; c.fill();
+        c.fillStyle = '#fff'; c.font = `800 13.5px ${this.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.label, x, y + .5);
+        if (p.note) { c.font = `700 ${12.5 * this.labelScale}px ${this.font}`; c.lineJoin = 'round'; c.strokeStyle = T.halo; c.lineWidth = 4; c.strokeText(p.note, x, y - R - 9); c.fillStyle = T.text; c.fillText(p.note, x, y - R - 9); }
+      });
       if (this.me) {
         const [x, y] = this.toScreen(this.me.x, this.me.y);
         if (this.me.heading != null) {
