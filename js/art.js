@@ -112,6 +112,7 @@ const Art = (() => {
     food: '<path d="M4 11h16a8 8 0 0 1-5 7.400V20H9v-1.600A8 8 0 0 1 4 11zM8 7.500c0-1.500 1.500-1.500 1.500-3M12.500 7.500c0-1.500 1.500-1.500 1.500-3"/>',
     money: '<rect x="3" y="6" width="18" height="12.500" rx="2"/><path d="m9 9 3 3 3-3M12 12v4M9.800 13h4.400"/>',
     people: '<circle cx="9" cy="8.300" r="3.300"/><path d="M2.800 19.500c0-3.600 2.600-5.600 6.200-5.600s6.200 2 6.200 5.600"/><path d="M15.600 5.200a3.300 3.300 0 0 1 0 6.200M17.600 14.300c2.300.8 3.600 2.600 3.600 5.200"/>',
+    beam: '<rect x="8" y="3.500" width="8" height="17" rx="2"/><path d="M4.800 8.500a6.500 6.500 0 0 0 0 7M19.200 8.500a6.500 6.500 0 0 1 0 7"/>',
     share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M6 11H4.500v9.500h15V11H18"/>',
   };
   const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n] || ''}</svg>`;

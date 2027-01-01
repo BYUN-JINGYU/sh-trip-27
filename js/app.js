@@ -102,6 +102,7 @@
     return { phase: 'trip', cur, next, over, overnight, today: overnight ? next.day : (cur || next).day };
   }
 
+  const run = { on: false }; // 화면을 검게 하고 위치를 계속 보내는 중인지
   const ui = { tab: 'today', day: 0, open: null, mapDay: 0, follow: false, folds: {} };
   /** 날이 바뀌면 오늘을 보고 있던 화면도 따라 넘어간다. 다른 날을 골라 보고 있었으면 그대로 둔다 */
   function syncDay() {
@@ -157,9 +158,13 @@
   // 가족 위치: 앱끼리 주고받은 것(FAM)이 있으면 그것을, 없으면 메시지로 받아 붙여 넣은 것을 쓴다
   const FAM = WEB || typeof Family === 'undefined' ? null : Family, names = { mom: '엄마', dad: '아빠', me: '나', family: '가족' }, KIN = { me: ['자녀', '#1d7146'], mom: ['엄마', '#8a3b8f'], dad: ['아빠', '#2f5d9b'] };
   const ago = t => { const n = Math.floor((Date.now() - t) / 6e4); return n < 2 ? '방금' : n < 60 ? n + '분 전' : n < 1440 ? Math.floor(n / 60) + '시간 전' : Math.floor(n / 1440) + '일 전'; };
-  const kin = () => { const L = FAM && FAM.state.on ? ['mom', 'dad', 'me'].map(r => [r, FAM.state.peers[r]]).filter(([, p]) => p && !p.off).map(([r, p]) => ({ id: 'f-' + r, label: KIN[r][0], color: KIN[r][1], lat: p.lat, lng: p.lng, note: ago(p.t), when: `${ago(p.t) === '방금' ? '방금' : ago(p.t) + '에'} 잡힌 위치입니다.${p.acc > 60 ? ` 오차가 ${Math.round(p.acc / 10) * 10}m쯤 됩니다.` : ''}` })) : [], have = L.map(x => x.label); return [...L, ...store.get('people', []).filter(x => !have.includes(x.label))].map(Geo.view); };
-  const kinLine = p => { const m = distTo(p); return [p.note || p.when, distLine(p) || (m == null ? '' : `여기서 ${Geo.distText(m)}`)].filter(Boolean).join(', '); }; // 멀리 떨어져 있어도 거리는 보인다
-  const spot = id => { const x = kin().find(p => p.id === id); return x ? { name: x.label + ' 위치', zh: '', lat: x.lat, lng: x.lng, about: x.when } : place(id); };
+  const kin = () => { const L = FAM && FAM.state.on ? ['mom', 'dad', 'me'].map(r => [r, FAM.state.peers[r]]).filter(([, p]) => p && !p.off).map(([r, p]) => ({ id: 'f-' + r, label: KIN[r][0], color: KIN[r][1], lat: p.lat, lng: p.lng, note: ago(p.t), more: [p.keep && Date.now() - p.t < 18e4 && '계속 보내는 중', p.cell && p.cell <= 20 && `배터리 ${p.cell}%`].filter(Boolean).join(', '), when: `${ago(p.t) === '방금' ? '방금' : ago(p.t) + '에'} 잡힌 위치입니다.${p.acc > 60 ? ` 오차가 ${Math.round(p.acc / 10) * 10}m쯤 됩니다.` : ''}` })) : [], have = L.map(x => x.label); return [...L, ...store.get('people', []).filter(x => !have.includes(x.label))].map(Geo.view); };
+  const noted = p => (p.note || p.when) + (p.more ? ` (${p.more})` : '');
+  const kinLine = p => { const m = distTo(p); return [noted(p), distLine(p) || (m == null ? '' : `여기서 ${Geo.distText(m)}`)].filter(Boolean).join(', '); }; // 멀리 떨어져 있어도 거리는 보인다
+  // 따로 다닐 때 쓰는 단추. 가족 위치를 켠 폰에만 나온다
+  const sharing = () => !!FAM && now() < FAMEND && (FAM.state.on || !!store.get('fam', ''));
+  const darkBtn = (cls = '', sub = '<small>주머니에 넣고 다닐 때</small>') => sharing() ? btn('dark', 'beam', '위치 계속 보내기' + sub, cls) : '';
+  const spot = id => { const x = kin().find(p => p.id === id); return x ? { name: x.label + ' 위치', zh: '', lat: x.lat, lng: x.lng, about: x.when + (x.more ? ` ${x.more.replace('계속 보내는 중', '계속 보내고 있습니다')}.` : '') } : place(id); };
   // 앱에서는 고덕지도를 안에 띄운다. 미리 보기 웹에서는 아이폰은 지도 앱을 고르게 하고, 안드로이드는 고덕지도로 바로 연다
   const routeBtn = (id, p, cls = '') => !WEB || Geo.isIOS ? btn('route', 'route', '길찾기', cls, `data-place="${id}"`) : link(Geo.links.amap(p, distTo(p) > 2500 ? 'bus' : 'walk'), 'route', '길찾기', cls);
 
@@ -227,7 +232,7 @@
     const h = hotel(d.hotel), wx = weatherLine(d);
     paint(v, `<header class="dayhead"><p class="date"><span class="bullet num">${ui.day + 1}</span>${dateKo(d.date)} ${d.dow}요일</p><h1>${esc(d.name)}</h1><p class="theme">${esc(d.theme)}</p>${Art.scene(d.scene)}<button class="head-btn" data-act="settings" aria-label="설정">${icon('gear')}</button></header>
       <div class="days" role="group" aria-label="날짜 고르기">${daysBar(ui.day, 'day')}</div>
-      ${installNote()}${nowCard(st, d)}
+      ${installNote()}${nowCard(st, d)}${!me() && sharing() ? `<div class="note"><b>따로 다니실 때</b>이 버튼을 누르고 주머니에 넣으세요. 화면은 검게 바뀌고, 가족 폰에 위치가 계속 나옵니다.<div class="btns">${darkBtn('main', '')}</div></div>` : ''}
       <div class="note"><b>${me() ? '날씨와 옷차림' : '오늘 옷차림'}</b>${wx ? wx + '<br>' : ''}${esc(d.wear)}${me() ? `<br>걷는 거리 ${esc(d.walk)}` : ''}</div>
       <ol class="linemap">${list.map((s, i) => stopHtml(s, list[i + 1], st)).join('')}</ol>
       <div class="dayfoot">${d.end ? `<button class="bigcard" data-act="taxi" data-place="${d.hotel}"><b>${icon('hotel')}오늘 주무시는 곳</b><span>${esc(h.name)}${h.booked ? '' : ' (예약 전, 추천 호텔)'}</span></button>` : ''}
@@ -335,6 +340,7 @@
   let asked = null, warned = 0;
   Geo.state.gcj = store.get('gcj', false);
   Geo.on((s, why) => {
+    if (run.on) { if (why === 'pos') FAM.offer(s.real); else if (s.err === 'denied') { darkEnd('denied'); sheet(DENIED()); } return; } // 검은 화면으로 덮은 동안에는 보내기만 한다
     if (why === 'pos' && s.shift && inMap(s.real)) endPractice('상하이에 오셔서 연습을 끝냈습니다');
     if ($('#ck-gps') && why !== 'turn') { gpsRow(); if (why === 'err') { asked = null; return; } } // 폰 점검 화면에서는 그 줄에만 적는다
     const other = dlg.open && !$('#locmsg'); // 택시 카드처럼 다른 창이 떠 있으면 덮지 않고 짧게만 알린다
@@ -380,7 +386,7 @@
 
   // ---- 폰 점검: 떠나기 전에 세 폰에서, 중국에서 쓸 것이 다 되는지 한 번에 본다
   const put = (k, s, t, more = '') => { const e = $('#ck-' + k); if (!e) return; e.dataset.s = s; e.innerHTML = `<span class="mk" aria-hidden="true">${s === 'ok' ? icon('check') : s === 'no' ? icon('close') : ''}</span><div><b>${CHECKS[k]}</b><small>${t}</small>${more}</div>`; };
-  const CHECKS = { home: '홈 화면 아이콘', save: '인터넷 없이 열기', gps: '내 위치(GPS)', fam: '가족 위치', gd: '고덕지도' };
+  const CHECKS = { home: '홈 화면 아이콘', save: '인터넷 없이 열기', gps: '내 위치(GPS)', fam: '가족 위치', lock: '화면 켜 두기', gd: '고덕지도' };
   function gpsRow() {
     const s = Geo.state, p = s.real, help = btn('gpshelp', '', '켜는 방법', 'line small');
     if (s.err === 'denied') put('gps', 'no', '위치 사용이 꺼져 있습니다.', help);
@@ -390,13 +396,19 @@
     else put('gps', 'wait', '찾고 있습니다. 위치를 묻는 창이 뜨면 허용해 주세요.');
   }
   const famRow = () => FAM.state.on ? put('fam', FAM.up() ? 'ok' : navigator.onLine ? 'wait' : 'off', esc(famLine())) : put('fam', 'off', '꺼져 있습니다. 쓰려면 세 폰에 같은 암호를 넣어야 합니다.', btn('famset', 'people', '켜기', 'line small'));
+  /** 화면 켜 두기가 안 되는 폰이면 까닭을 돌려준다. 아이폰 홈 화면 앱은 iOS 18.4부터 된다 */
+  const noLock = () => { const v = INSTALLED && Geo.isIOS && UA.match(/OS (\d+)_(\d+)/); return !navigator.wakeLock || (v && +v[1] * 100 + +v[2] < 1804) ? (Geo.isIOS ? '아이폰 소프트웨어를 새 버전으로 올려야 합니다.' : INSTALLED ? '크롬을 새 버전으로 올려야 합니다.' : '홈 화면에 추가한 아이콘으로 열어 보세요. 그래도 안 되면 크롬을 새 버전으로 올려야 합니다.') : ''; };
+  async function lockRow() {
+    const why = noLock(); let ok = !why; if (ok) try { await (await navigator.wakeLock.request('screen')).release(); } catch (_) { ok = false; }
+    put('lock', ok ? 'ok' : 'no', ok ? '됩니다. 위치를 계속 보내는 동안 화면이 저절로 꺼지지 않습니다.' : why || '막혀 있습니다. 폰의 절전 모드를 끄고 다시 점검하세요.', ok && sharing() ? btn('dark', 'beam', '위치 계속 보내기 해 보기', 'line small') : '');
+  }
   async function saveRow() { const [s, t] = await offlineState(); put('save', s, t); if (s !== 'ok' && $('#ck-save')) setTimeout(saveRow, 3000); }
   function phoneCheck() {
     sheet(`<h2>폰 점검</h2><p>떠나기 전에 세 폰에서 한 번씩 해 보세요.</p><ul class="chk">${Object.keys(CHECKS).filter(k => k !== 'gd' || me()).map(k => `<li id="ck-${k}"></li>`).join('')}</ul>
       <h3 style="margin-top:1.3rem">중국처럼 인터넷을 끊고 해 보기</h3><ol class="quick" style="margin-top:.5rem"><li>와이파이와 모바일 데이터를 끕니다.</li><li>홈 화면의 아이콘으로 이 앱을 다시 엽니다.</li><li>밖에 나가 지도에서 "내 위치"를 누르고 "상하이인 것처럼 연습하기"를 고릅니다.</li><li>일정과 지도, 사진이 열리고 파란 점이 걷는 대로 움직이면 됩니다.</li></ol>
       <p class="fine">가족 위치${me() ? '와 고덕지도' : ''}만 인터넷이 있어야 합니다. 해 본 뒤에는 와이파이와 데이터를 다시 켜 주세요.</p>`);
     put('home', INSTALLED ? 'ok' : 'no', INSTALLED ? '홈 화면에서 열었습니다.' : '지금은 인터넷 브라우저로 열려 있습니다. 홈 화면에 추가하고, 그 아이콘으로 다시 열어 점검하세요.', INSTALLED ? '' : btn('install', 'plus', '추가하는 방법', 'line small'));
-    put('save', 'wait', '확인하고 있습니다.'); saveRow(); famRow(); gpsRow(); locate(gpsRow);
+    put('save', 'wait', '확인하고 있습니다.'); saveRow(); famRow(); gpsRow(); lockRow(); locate(gpsRow);
     if (!me()) return;
     if (!navigator.onLine) return put('gd', 'off', '인터넷이 꺼져 있어 확인하지 못했습니다.');
     put('gd', 'wait', '확인하고 있습니다.'); const stop = new AbortController(), late = setTimeout(() => stop.abort(), 12000);
@@ -484,7 +496,7 @@
     $('#v-help').innerHTML = `<header class="pagehead"><h1>도움</h1><p>${me() ? '택시, 중국어, 비상 연락처' : '막히면 여기를 누르세요.'}</p></header>
       <section class="sec">${me() ? '' : btn('lost', 'sos', '길을 잃었어요', 'alert wide') + '<div style="height:.7rem"></div>'}
         <button class="bigcard" data-act="taxi" data-place="${h.slot}"><b>${icon('taxi')}호텔로 돌아가기</b><span>택시 기사님께 보여 줄 중국어 화면이 뜹니다. ${esc(h.name)}</span></button>
-        <div class="btns">${!me() && child ? `<a class="btn" href="tel:${esc(child)}">${icon('call')}<span>자녀에게 전화하기</span></a>` : ''}${WEB ? '' : btn('sendloc', 'send', '내 위치 보내기')}${FAM ? btn('famset', 'people', '가족 위치 함께 보기') : ''}${me() ? btn('getloc', 'map', '받은 위치를 지도에 표시') : ''}${!me() && !child ? btn('settings', 'call', '자녀 전화번호 넣기', 'line') : ''}</div></section>
+        <div class="btns">${!me() && child ? `<a class="btn" href="tel:${esc(child)}">${icon('call')}<span>자녀에게 전화하기</span></a>` : ''}${WEB ? '' : btn('sendloc', 'send', '내 위치 보내기')}${FAM ? btn('famset', 'people', '가족 위치 함께 보기') : ''}${darkBtn()}${me() ? btn('getloc', 'map', '받은 위치를 지도에 표시') : ''}${!me() && !child ? btn('settings', 'call', '자녀 전화번호 넣기', 'line') : ''}</div></section>
       <section class="sec"><h2>중국어로 보여주기</h2><p>누르면 큰 글씨로 바뀌고, 소리로도 들려줄 수 있습니다.</p><div class="grid2">${P.map((g, i) => btn('phrases', g.icon, esc(g.title), 'small', `data-i="${i}"`)).join('')}</div></section>
       <section class="sec"><h2>비상 연락처</h2><ul class="list">${T.contacts.filter(c => me() || c.main).map(c => `<li><a class="tel" href="tel:${esc(c.num.replace(/[^+\d]/g, ''))}">${icon('call')}<span><b>${esc(c.name)}</b><small>${esc(c.note)}</small></span><span class="num">${esc(c.num)}</span></a></li>`).join('')}</ul></section>
       ${me() ? `<section class="sec"><h2>위안을 원으로</h2><div class="panel"><label class="field" style="margin:0"><span>위안 금액</span><input id="cny" type="number" inputmode="decimal" placeholder="예: 488"></label><p class="when num" id="krw" style="margin-top:.5rem;font-size:1.3rem;font-weight:800">0원</p><p class="fine">1위안 = ${T.budget.rate}원으로 계산합니다.</p></div></section>` : ''}
@@ -604,6 +616,7 @@
   addEventListener('popstate', e => {
     const t = (e.state && e.state.tab) || 'today', own = backing; backing = false;
     if (own) { if (dlg.open) push({ tab: ui.tab, dlg: 1 }); else if (t !== ui.tab) push({ tab: ui.tab }); return; } // 그사이 연 창이나 옮긴 화면을 지킨다
+    if (run.on) { push({ tab: ui.tab }); lit(); return; } // 주머니 속에서 뒤로 가기가 눌려도 그대로 둔다
     if (dlg.open) { if (lift()) push({ tab: ui.tab, dlg: 1 }); else dlg.close(); return; }
     if (t !== ui.tab) go(t, true);
   });
@@ -611,12 +624,12 @@
   // ---- 처음 열 때와 설정
   // ---- 가족 위치 함께 보기
   const FAMEND = Date.parse(T.days[T.days.length - 1].date + 'T00:00:00+08:00') + 864e5; // 여행 마지막 날이 지나면 저절로 끈다
-  const famLine = () => !FAM.state.on ? '꺼져 있습니다.' : !navigator.onLine ? '인터넷이 없어 마지막으로 받은 위치만 보입니다.' : !FAM.up() ? '연결하고 있습니다. 1분이 넘게 걸리면 와이파이를 끄고 로밍으로 바꿔 보세요.' : `켜져 있습니다. ${kin().filter(p => p.id[0] === 'f').map(p => `${p.label} ${p.note}`).join(', ') || '다른 폰에서 아직 위치가 오지 않았습니다.'}`;
+  const famLine = () => !FAM.state.on ? '꺼져 있습니다.' : !navigator.onLine ? '인터넷이 없어 마지막으로 받은 위치만 보입니다.' : !FAM.up() ? '연결하고 있습니다. 1분이 넘게 걸리면 와이파이를 끄고 로밍으로 바꿔 보세요.' : `켜져 있습니다. ${kin().filter(p => p.id[0] === 'f').map(p => `${p.label} ${noted(p)}`).join(', ') || '다른 폰에서 아직 위치가 오지 않았습니다.'}`;
   const famText = () => `상하이 여행 앱 가족 암호\n${FAM.state.code}\n앱의 설정에서 '가족 위치 함께 보기'를 눌러 넣으세요.\n${location.origin}${location.pathname}#fam=${FAM.state.code}`;
-  const FAMNOTE = `<ul class="quick" style="margin:.8rem 0 0"><li>앱을 보고 있는 동안만 새 위치를 보냅니다. 화면을 끄면 마지막 위치와 시각이 남습니다.</li><li>인터넷이 있어야 서로 보입니다. 중국에서는 한국 통신사 로밍으로 쓰세요. 호텔 와이파이에서는 안 될 수 있습니다.</li><li>위치는 이 폰에서 암호로 잠근 다음 바깥 중계 서버로 보냅니다. 서버는 내용을 볼 수 없습니다.</li><li>암호를 아는 사람은 위치를 볼 수 있습니다. 가족끼리만 나누세요.</li><li>여행이 끝나면 저절로 꺼집니다.</li></ul>`;
+  const FAMNOTE = `<ul class="quick" style="margin:.8rem 0 0"><li>앱이 화면에 떠 있는 동안만 새 위치를 보냅니다. 화면을 끄면 마지막 위치와 시각이 남습니다.</li><li>따로 다닐 때는 "위치 계속 보내기"를 누르고 주머니에 넣으세요. 화면을 검게 한 채로 계속 보냅니다. 배터리는 더 씁니다.</li><li>인터넷이 있어야 서로 보입니다. 중국에서는 한국 통신사 로밍으로 쓰세요. 호텔 와이파이에서는 안 될 수 있습니다.</li><li>위치는 이 폰에서 암호로 잠근 다음 바깥 중계 서버로 보냅니다. 서버는 내용을 볼 수 없습니다.</li><li>암호를 아는 사람은 위치를 볼 수 있습니다. 가족끼리만 나누세요.</li><li>여행이 끝나면 저절로 꺼집니다.</li></ul>`;
   function famSet(given = '') {
     if (FAM.state.on) return sheet(`<h2>가족 위치 함께 보기</h2><p id="famstate">${esc(famLine())}</p><p class="famcode num">${esc(FAM.state.code)}</p><p class="fine">다른 두 폰에도 이 암호를 넣어 주세요.</p>
-      <div class="btns">${navigator.share ? btn('famshare', 'send', '카카오톡 등으로 보내기', 'main') : ''}${btn('famcopy', '', '암호 복사하기', 'line')}${btn('family', 'map', '지도에서 보기', navigator.share ? '' : 'main')}${btn('famoff', '', '끄기', 'line')}</div>${FAMNOTE}`);
+      <div class="btns">${navigator.share ? btn('famshare', 'send', '카카오톡 등으로 보내기', 'main') : ''}${btn('famcopy', '', '암호 복사하기', 'line')}${btn('family', 'map', '지도에서 보기', navigator.share ? '' : 'main')}${darkBtn()}${btn('famoff', '', '끄기', 'line')}</div>${FAMNOTE}`);
     sheet(`<h2>가족 위치 함께 보기</h2><p>세 폰에 같은 가족 암호를 넣으면 서로의 위치가 지도에 나옵니다.</p>${given || !me() ? '' : `<div class="btns">${btn('famnew', 'people', '새 암호 만들어 켜기', 'main')}</div>`}
       <label class="field"><span>${me() && !given ? '이미 만든 암호가 있으면' : '받은 가족 암호'}</span><input id="famcode" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(given)}" placeholder="16자"></label><div class="btns">${btn('famon', 'check', '이 암호로 켜기', given || !me() ? 'main' : '')}</div>${FAMNOTE}`);
   }
@@ -626,6 +639,7 @@
   }
   if (FAM) FAM.on(s => {
     if (s.on) store.set('famseen', s.peers);
+    if (run.on) return darkSay();
     if (map) { map.setPeople(kin()); if (/^f-/.test(map.selected || '')) selectPlace(kin().some(p => p.id === map.selected) ? map.selected : null); }
     const e = $('#famstate'); if (e) e.textContent = famLine(); if ($('#ck-fam')) famRow();
   });
@@ -693,14 +707,14 @@
     share: () => navigator.share({ text: ui.loctext }).catch(() => {}),
     copyloc: async () => { try { await navigator.clipboard.writeText(ui.loctext); toast('복사했습니다'); } catch (_) { toast('복사하지 못했습니다'); } },
     copymsg: async d => { try { await navigator.clipboard.writeText(T.prep.find(p => p.id === d.id).msg.zh); toast('복사했습니다'); } catch (_) { toast('복사하지 못했습니다. 글을 길게 눌러 복사해 주세요'); } },
-    famset: () => famSet(), famnew: async () => { await famStart(FAM.make()); famSet(); locate(); },
-    famon: async () => { const code = FAM.clean($('#famcode').value); if (!code) return toast('암호 16자를 그대로 넣어 주세요'); if (!await famStart(code)) return toast('이 브라우저에서는 쓸 수 없습니다'); famSet(); locate(); },
-    famoff: async () => { dlg.close(); store.set('fam', ''); store.set('famseen', {}); await FAM.quit(); if (map) map.setPeople(kin()); mapButtons(); toast('가족 위치를 껐습니다'); },
+    famset: () => famSet(), famnew: async () => { await famStart(FAM.make()); famSet(); again(); locate(); },
+    famon: async () => { const code = FAM.clean($('#famcode').value); if (!code) return toast('암호 16자를 그대로 넣어 주세요'); if (!await famStart(code)) return toast('이 브라우저에서는 쓸 수 없습니다'); famSet(); again(); locate(); },
+    famoff: async () => { dlg.close(); store.set('fam', ''); store.set('famseen', {}); await FAM.quit(); if (map) map.setPeople(kin()); mapButtons(); again(); toast('가족 위치를 껐습니다'); },
     famshare: () => navigator.share({ text: famText() }).catch(() => {}), famcopy: async () => { try { await navigator.clipboard.writeText(FAM.state.code); toast('복사했습니다'); } catch (_) { toast('복사하지 못했습니다. 암호를 길게 눌러 복사해 주세요'); } },
     kin: d => selectPlace(d.place, true),
     family: async () => { if (dlg.open) dlg.close(); const L = kin(); if (!L.length) return famSet(); const all = [...L, ...(Geo.state.pos ? [Geo.state.pos] : [])], pts = all.filter(inMap).map(p => [p.lat, p.lng]); if (!pts.length) return away(); go('map'); await renderMap(); ui.follow = false; mapButtons(); refreshMap();
       map.fit(pts, { t: 130, r: 90, b: 230, l: 50 }, 17); map.select(null);
-      const c = $('#map-card'); c.hidden = false; c.innerHTML = `<button class="x" data-act="uncard" aria-label="닫기">${icon('close')}</button><h2>가족 위치</h2><ul class="kin">${L.map(p => `<li><button data-act="kin" data-place="${p.id}"><b style="background:${p.color}">${esc(p.label)}</b><span>${esc(kinLine(p))}</span>${icon('next')}</button></li>`).join('')}</ul>`; },
+      const c = $('#map-card'); c.hidden = false; c.innerHTML = `<button class="x" data-act="uncard" aria-label="닫기">${icon('close')}</button><h2>가족 위치</h2><ul class="kin">${L.map(p => `<li><button data-act="kin" data-place="${p.id}"><b style="background:${p.color}">${esc(p.label)}</b><span>${esc(kinLine(p))}</span>${icon('next')}</button></li>`).join('')}</ul>${sharing() ? `<div class="btns keep">${darkBtn('small')}</div>` : ''}`; },
     getloc: () => sheet(`<h2>받은 위치를 지도에 표시</h2><p>부모님이 보낸 위치 메시지를 복사해 아래에 붙여 넣으세요.</p><label class="field"><span>받은 메시지</span><textarea id="locin" rows="3"></textarea></label><div class="btns">${btn('putloc', 'map', '지도에 표시', 'main')}</div>`),
     putloc: () => { const t = $('#locin').value.replace(/%2C/gi, ','), m = t.match(/(\d{3}\.\d{3,}),\s*(\d{2}\.\d{3,})/); if (!m) return toast('메시지에서 위치를 찾지 못했습니다'); const [lat, lng] = /coordinate=(gaode|autonavi)/.test(t) ? Geo.toWgs(+m[2], +m[1]) : [+m[2], +m[1]], label = /아빠/.test(t) ? '아빠' : '엄마', pp = store.get('people', []).filter(x => x.label !== label); pp.push({ id: 'p-' + label, label, lat, lng, color: label === '아빠' ? '#2f5d9b' : '#8a3b8f', when: `${dateKo(cnDate(now()))} ${new Date(now() + 8 * 3600e3).toISOString().slice(11, 16)}에 받음 (중국 시간)` }); store.set('people', pp); dlg.close(); go('map'); renderMap().then(() => { refreshMap(); selectPlace('p-' + label, true); }); },
     edit: d => { const s = find(d.id); sheet(`<h2>${esc(s.title)}</h2>${s.fixed ? '<p class="chip warn">출발이나 예약이 정해진 시각이라, 여기서 바꿔도 실제 시각은 그대로입니다</p>' : ''}<label class="field"><span>시작 시각</span><input id="e-t" type="time" value="${s.t}"></label><label class="field"><span>메모</span><textarea id="e-m" rows="3">${esc(s.memo || '')}</textarea></label><div class="btns keep">${btn('saveedit', 'check', '저장', 'main', `data-id="${s.id}"`)}${s.own ? btn('del', '', '이 일정 지우기', 'line', `data-id="${s.id}"`) : btn('skip', '', s.skip ? '다시 넣기' : '건너뛰기', 'line', `data-id="${s.id}"`)}</div>`); },
@@ -739,6 +753,7 @@
     views[tab](); if (tab !== 'map') scrollTo(0, 0);
   }
   const render = () => views[ui.tab]();
+  const again = () => { if (/today|help/.test(ui.tab)) render(); };
   function applyRole() { Object.assign(document.documentElement.dataset, { role: me() ? 'me' : 'parent', size: store.get('size', 0) }); if (map) { map.labelScale = scale(); map.invalidate(); } go('today', true); }
 
   let refill = () => {}; // 저장한 파일이 지워졌거나 어긋났으면 다시 채우고, 아직 없는 사진을 받아 달라고 한다
@@ -754,6 +769,7 @@
     else if (code) { store.set('fam', ''); store.set('famseen', {}); FAM.start(code, role, {}).then(() => setTimeout(() => FAM.quit(), 6000)); } // 여행이 끝나면 서버에 남은 마지막 위치까지 지운다
     if (got && got !== code && role) { if (!Geo.isIOS && (INAPP || SAMSUNG)) sheet(`<h2>크롬에서 열어 주세요</h2><p>지금 화면은 크롬이 아니라서 여행 앱과 이어지지 않습니다.</p><p class="famcode num">${got}</p><div class="btns"><a class="btn main" href="intent://${location.host}${location.pathname}#fam=${got}#Intent;scheme=https;package=com.android.chrome;end">${icon('next')}<span>크롬에서 열기</span></a></div><p class="fine">안 열리면 위 암호를 적어 두었다가 여행 앱의 설정에 넣어 주세요.</p>`); else famSet(got); }
     document.addEventListener('visibilitychange', () => { if (document.hidden) FAM.rest(); else FAM.wake(); });
+    addEventListener('online', () => { if (!document.hidden) FAM.wake(); }); // 끊겼던 인터넷이 돌아오면 기다리지 않고 바로 잇는다
   }
   /** 1분마다, 그리고 화면을 다시 켰을 때 시각에 맞춰 고친다. 날이 바뀌거나 호텔을 옮기면 지도와 도움도 따라간다 */
   function tick() {
@@ -762,23 +778,72 @@
     else if (ui.tab === 'today' && !dlg.open) { renderToday(); scrollTo(0, y); }
     else if (ui.tab === 'help' && !dlg.open && $('#v-help .bigcard').dataset.place !== hotelToday().slot) { renderHelp(); scrollTo(0, y); }
   }
-  setInterval(() => { if (!document.hidden) tick(); }, 60000);
+  setInterval(() => { if (!document.hidden && !run.on) tick(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (map) map.invalidate(); if (Geo.state.on) { Geo.stop(); Geo.start(); } updateWeather(); newer(); } });
   updateWeather();
 
   // ---- 택시 카드와 해설을 띄워 둔 동안에는 화면이 저절로 꺼지지 않게 한다 (아이폰 홈 화면 앱은 iOS 18.4부터)
-  let lock = null;
-  const awake = async () => {
-    const on = !document.hidden && dlg.open && !!dlg.querySelector('.taxi, #play');
-    try { if (on && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); else if (!on && lock) { const l = lock; lock = null; await l.release(); } } catch (_) { /* 안 되는 폰은 그대로 둔다 */ }
-  };
+  let lock = null, turn = Promise.resolve();
+  const awake = () => turn = turn.then(async () => { // 한 번에 하나씩 한다. 겹쳐 부르면 붙잡아 둔 것을 잃어버려 화면이 안 꺼진다
+    const on = !document.hidden && (run.on || (dlg.open && !!dlg.querySelector('.taxi, #play')));
+    try { if (on && (!lock || lock.released)) { lock = await navigator.wakeLock.request('screen'); run.stuck = false; } else if (!on && lock) { const l = lock; lock = null; await l.release(); } } catch (_) { run.stuck = true; /* 안 되는 폰은 그대로 둔다 */ }
+  });
   if (navigator.wakeLock) { document.addEventListener('click', awake); dlg.addEventListener('close', awake); document.addEventListener('visibilitychange', awake); }
+
+  // ---- 화면을 검게 하고 위치 계속 보내기
+  // 웹앱은 화면에 떠 있는 동안만 위치를 받는다. 그래서 화면이 꺼지지 않게 붙잡아 두고 검은 화면으로 덮어, 주머니에 넣고 다녀도 위치가 가게 한다.
+  // 주머니 속에서 눌려 끝나지 않게 끝내기는 꾹 눌러야 하고, 중간에 화면이 꺼진 시간을 재어 두었다가 끝낼 때 알려 준다
+  const dark = $('#dark'), bar = $('meta[name="theme-color"]'), held = () => !!lock && !lock.released;
+  const wider = () => { const e = document.documentElement; if (e.requestFullscreen && !document.fullscreenElement) e.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }; // 안드로이드는 전체 화면이면 가장자리를 스쳐도 앱이 닫히지 않는다
+  function darkSay() {
+    const e = $('#dkline'), n = FAM.state.sent, c = run.cell; if (!e) return;
+    const s = run.stuck ? '폰이 화면을 켜 두지 못하게 막고 있습니다. 절전 모드를 꺼 주세요.' : !navigator.onLine ? '인터넷이 끊겼습니다. 다시 이어지면 저절로 보냅니다.' : !FAM.up() ? '연결하고 있습니다.' : !n || Date.now() - n > 12e4 ? `위치 신호를 찾고 있습니다.${n ? ` ${ago(n)}에 마지막으로 보냈습니다.` : ''}` : '방금 위치를 보냈습니다.';
+    const t = s + (c ? ` 배터리 ${Math.round(c.level * 100)}%` : ''); if (e.textContent !== t) e.textContent = t; e.className = run.stuck || !navigator.onLine ? 'warn' : ''; dark.classList.toggle('stuck', run.stuck);
+  }
+  /** 안내를 잠깐 보여 주고 다시 검게 한다. 화면 켜 두기가 막혔으면 알아볼 수 있게 그대로 둔다 */
+  function lit(ms) { if (!run.on) return; dark.classList.remove('off'); clearTimeout(run.dim); if (!run.stuck) run.dim = setTimeout(() => dark.classList.add('off'), ms || 10000); darkSay(); }
+  function beat() {
+    const p = Geo.state.real, c = run.cell; if (document.hidden) return;
+    if (Date.now() - Math.max(run.kick, p ? p.t : 0) > 12e4) { run.kick = Date.now(); Geo.stop(); Geo.start(); } // 폰이 한동안 위치를 안 주면 다시 찾는다
+    if (c && !c.charging && c.level <= run.floor) return darkEnd('low'); // 전화할 배터리는 남겨 둔다
+    if (!held()) awake().then(lit); darkSay();
+  }
+  function darkStart() {
+    if (!FAM.state.on) return famSet();
+    const why = noLock(); if (why) return sheet(`<h2>이 폰에서는 화면을 켜 둘 수 없습니다</h2><p>${why}</p>`);
+    Speech.stop(); if (dlg.open) dlg.close(); asked = null; wider();
+    Object.assign(run, { on: true, since: Date.now(), kick: Date.now(), off: 0, lost: 0, done: false, stuck: false, tint: bar.content }); bar.content = '#000000'; FAM.state.keep = true;
+    dark.className = ''; dark.innerHTML = `<div class="in"><h2>위치를 계속 보냅니다</h2><p id="dkline"></p><ul><li>이대로 주머니나 가방에 넣으세요. 화면은 곧 검게 바뀝니다.</li><li>전원 버튼은 누르지 마세요. 화면이 꺼지면 위치도 멈춥니다.</li><li>다시 쓰려면 화면을 한 번 누르고, 아래 버튼을 꾹 누르세요.</li></ul><button id="dkend"><span>꾹 눌러서 끝내기</span></button></div>`;
+    if (!dark.open) dark.showModal(); dark.focus({ preventScroll: true });
+    const p = Geo.state.real, fresh = p && Date.now() - p.t < 60000; if (!fresh) Geo.stop(); Geo.start(); if (fresh) FAM.offer(p, true);
+    run.beat = setInterval(beat, 15000); run.floor = run.cell && run.cell.level <= .15 ? .05 : .15; awake().then(() => lit(20000)); // 처음에는 읽을 시간을 넉넉히 둔다
+  }
+  function darkEnd(why) {
+    if (!run.on) return; run.on = false; FAM.state.keep = false; clearInterval(run.beat); clearTimeout(run.dim); clearTimeout(run.hold);
+    bar.content = run.tint; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); dark.close(); awake();
+    if (Geo.state.real) FAM.offer(Geo.state.real, true); if (map && Geo.state.pos) map.setMe(Geo.state.pos); tick();
+    const all = Math.round((Date.now() - run.since) / 6e4), lost = Math.round(run.lost / 6e4);
+    if (why === 'low') sheet(`<h2>배터리가 적어서 멈췄습니다</h2><p>전화할 배터리를 남겨 두려고 위치 보내기를 끝냈습니다. 지금 ${Math.round(run.cell.level * 100)}% 남았습니다. 보조 배터리를 꽂고 다시 누르세요.</p><div class="btns">${btn('close', 'check', '알겠습니다', 'main')}</div>`);
+    else if (why !== 'denied' && lost) sheet(`<h2>중간에 ${dur(lost)} 동안 멈췄습니다</h2><p>${dur(all)} 가운데 ${dur(lost)} 동안은 화면이 꺼져 있어서 위치를 보내지 못했습니다.</p><p style="margin-top:.5rem">전원 버튼이 눌렸거나 폰이 화면을 끈 것입니다. 자꾸 그러면 ${Geo.isIOS ? '저전력 모드를 끄고 해 보세요.' : '절전 모드를 끄고 해 보세요. 갤럭시는 설정 > 디스플레이 > 오동작 방지 필터도 꺼 보세요.'}</p><div class="btns">${btn('close', 'check', '알겠습니다', 'main')}</div>`);
+    else if (why !== 'denied') toast(`${all ? dur(all) + ' 동안 켜 두었습니다. ' : ''}위치 계속 보내기를 끝냈습니다`);
+  }
+  if (FAM) {
+    acts.dark = darkStart;
+    if (navigator.getBattery) navigator.getBattery().then(c => { const set = () => { FAM.state.cell = c.level; }; run.cell = c; set(); c.addEventListener('levelchange', set); }).catch(() => {}); // 안드로이드만 알려 준다. 가족 목록에는 20% 아래일 때만 보인다
+    dark.addEventListener('cancel', e => { e.preventDefault(); lit(); });
+    dark.addEventListener('close', () => { if (!run.on) dark.innerHTML = ''; else if (!dark.open) { dark.showModal(); lit(); } }); // 뒤로 가기를 거듭 누르면 폰이 창을 닫기도 한다. 다시 덮는다
+    dark.addEventListener('contextmenu', e => e.preventDefault());
+    dark.addEventListener('pointerdown', e => { const seen = !dark.classList.contains('off'); lit(); clearTimeout(run.hold); if (!seen || !e.target.closest('#dkend')) return; dark.classList.add('hold'); run.hold = setTimeout(() => { run.done = true; dark.classList.add('done'); $('#dkend span').textContent = '이제 손을 떼세요'; if (navigator.vibrate) navigator.vibrate(60); }, 1500); });
+    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { clearTimeout(run.hold); dark.classList.remove('hold'); if (run.done) { run.done = false; setTimeout(darkEnd, 250); } }); // 손을 뗀 뒤 조금 있다 닫아, 밑에 있던 단추가 눌리지 않게 한다
+    dark.addEventListener('click', e => { if (!run.on || dark.classList.contains('done')) return; if (!e.detail && e.target.closest('#dkend')) darkEnd(); else wider(); }); // 글쇠로 누르면 바로 끝낸다
+    document.addEventListener('visibilitychange', () => { if (!run.on) return; if (document.hidden) run.off = Date.now(); else { if (run.off) run.lost += Date.now() - run.off; run.off = 0; awake().then(lit); } });
+  }
 
   // ---- 인터넷 없이 열기
   if (!WEB && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     const sw = navigator.serviceWorker, had = !!sw.controller;
     // 기사님께 보여 드리는 화면처럼 다른 창이 떠 있으면 닫힌 뒤에 알린다
-    const tell = () => { if (dlg.open) dlg.addEventListener('close', () => setTimeout(tell, 500), { once: true }); else sheet(`<h2>새 일정이 있습니다</h2><p>바뀐 내용을 받아 두었습니다. 눌러서 바꿔 주세요.</p><div class="btns">${btn('reload', 'check', '새 일정으로 바꾸기', 'main')}</div>`); };
+    const tell = () => { const top = run.on ? dark : dlg.open ? dlg : null; if (top) top.addEventListener('close', () => setTimeout(tell, 500), { once: true }); else sheet(`<h2>새 일정이 있습니다</h2><p>바뀐 내용을 받아 두었습니다. 눌러서 바꿔 주세요.</p><div class="btns">${btn('reload', 'check', '새 일정으로 바꾸기', 'main')}</div>`); };
     acts.reload = () => location.reload();
     if (had) sw.addEventListener('controllerchange', tell);
     sw.register('sw.js').then(reg => { let last = Date.now(); newer = () => { if (navigator.onLine && Date.now() - last > 18e5) { last = Date.now(); reg.update().catch(() => {}); } }; }).catch(() => {});

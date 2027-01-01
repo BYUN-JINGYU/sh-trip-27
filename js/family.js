@@ -10,7 +10,7 @@ const Family = (() => {
   const RELAYS = ['wss://mqtt-dashboard.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://broker.emqx.io:8084/mqtt'], ASK = '0';
   const SLOT = { me: '1', mom: '2', dad: '3' }, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 헷갈리는 I, O, 0, 1은 뺐다
   const E = new TextEncoder(), D = new TextDecoder(), rand = n => crypto.getRandomValues(new Uint8Array(n)), hex = a => [...a].map(x => x.toString(16).padStart(2, '0')).join('');
-  const state = { on: false, code: '', peers: {}, sent: 0 }, listeners = [];
+  const state = { on: false, code: '', peers: {}, sent: 0, keep: false, cell: null }, listeners = []; // keep은 화면을 검게 하고 계속 보내는 중인지, cell은 배터리(0~1)
   const tell = () => listeners.forEach(f => f(state));
   let key = null, room = '', who = '', links = [], mine = null, last = null, run = 0;
 
@@ -31,9 +31,10 @@ const Family = (() => {
       let buf = new Uint8Array(0), ws;
       try { ws = this.ws = new WebSocket(this.url, 'mqtt'); } catch (_) { return; }
       ws.binaryType = 'arraybuffer';
-      const late = setTimeout(() => { if (!this.up) ws.close(); }, 15000);
+      const late = setTimeout(() => this.drop(ws), 15000);
       ws.onopen = () => ws.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('s' + hex(rand(8)))]));
       ws.onmessage = e => {
+        clearTimeout(this.quiet);
         const add = new Uint8Array(e.data), all = new Uint8Array(buf.length + add.length); all.set(buf); all.set(add, buf.length); buf = all;
         for (;;) {
           let i = 1, n = 0, m = 1, d;
@@ -41,14 +42,21 @@ const Family = (() => {
           if (n > 4096) return ws.close(); // 우리가 보내는 글은 200바이트도 안 된다
           if (buf.length < i + n) return;
           const head = buf[0], body = buf.slice(i, i + n); buf = buf.slice(i + n);
-          if (head >> 4 === 2 && body[1] === 0) { this.up = true; this.wait = 3000; clearTimeout(late); this.beat = setInterval(() => this.send(pkt(0xc0)), 40000); this.send(pkt(0x82, [0, 1, ...str(room + '/+'), 0])); if (last) this.send(last); const q = rand(8); asks.add(hex(q)); this.send(pkt(0x30, [...str(room + '/' + ASK), ...q])); tell(); }
+          if (head >> 4 === 2 && body[1] === 0) { this.up = true; this.wait = 3000; clearTimeout(late); this.beat = setInterval(() => { this.send(pkt(0xc0)); clearTimeout(this.quiet); this.quiet = setTimeout(() => this.drop(ws), 12000); }, 40000); this.send(pkt(0x82, [0, 1, ...str(room + '/+'), 0])); if (last) this.send(last); const q = rand(8); asks.add(hex(q)); this.send(pkt(0x30, [...str(room + '/' + ASK), ...q])); tell(); }
           if (head >> 4 === 3) { const k = (body[0] << 8) + body[1]; got(D.decode(body.slice(2, 2 + k)), body.slice(2 + k)); }
         }
       };
-      ws.onclose = () => { clearTimeout(late); clearInterval(this.beat); this.up = false; if (this.dead || this.ws !== ws) return; tell(); this.timer = setTimeout(() => this.open(), this.wait); this.wait = Math.min(this.wait * 2, 60000); };
+      ws.onclose = () => { clearTimeout(late); this.drop(ws); };
+    }
+    /** 끊겼거나 대답이 없는 연결은 버리고 새로 잇는다. 지하철이나 터널에서 조용히 끊기면 닫혔다는 신호가 오지 않을 때가 있다 */
+    drop(ws) {
+      if (this.ws !== ws) return;
+      this.ws = null; this.up = false; clearInterval(this.beat); clearTimeout(this.quiet); ws.close();
+      if (this.dead) return;
+      tell(); this.timer = setTimeout(() => this.open(), this.wait); this.wait = Math.min(this.wait * 2, 60000);
     }
     send(p) { if (this.ws && this.ws.readyState === 1) this.ws.send(p); }
-    close() { this.dead = true; clearTimeout(this.timer); if (this.ws) this.ws.close(); }
+    close() { this.dead = true; clearTimeout(this.timer); if (this.ws) this.drop(this.ws); }
   }
 
   const topic = r => room + '/' + SLOT[r];
@@ -62,7 +70,7 @@ const Family = (() => {
     const r = Object.keys(SLOT).find(k => topic(k) === t), now = run; if (!r || r === who || data.length < 30) return;
     let m; try { m = JSON.parse(D.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12), additionalData: E.encode(t) }, key, data.slice(12)))); } catch (_) { return; }
     if (now !== run || !(m.t > ((state.peers[r] || {}).t || 0)) || m.t > Date.now() + 6e5) return; // 두 서버에서 같은 글이 오면 한 번만 쓴다
-    state.peers[r] = m.off ? { t: m.t, off: true } : { lat: +m.a, lng: +m.o, acc: +m.c || 0, t: m.t }; tell();
+    state.peers[r] = m.off ? { t: m.t, off: true } : { lat: +m.a, lng: +m.o, acc: +m.c || 0, t: m.t, keep: !!m.k, cell: +m.b || 0 }; tell();
   }
 
   /** 앱을 열거나 암호를 넣었을 때. seen은 전에 받아 둔 마지막 위치 */
@@ -76,13 +84,13 @@ const Family = (() => {
     key = k; room = hex(bits.slice(32)); last = null; state.sent = 0; links = RELAYS.map(u => new Link(u)); tell(); if (mine) offer(mine, true); return true;
   }
   /** 이 폰의 새 위치. 25m 넘게 움직였거나 45초가 지났을 때만 보낸다 */
-  let at = null;
+  let at = null, stamp = 0;
   async function offer(pos, now) {
     mine = pos; if (!state.on || !key || document.hidden) return;
     const gap = Date.now() - state.sent, far = at ? Geo.distance(at, pos) : 1e9;
     if (!now && (gap < 8000 || (far < 25 && gap < 45000))) return;
-    const id = run; state.sent = Date.now(); at = pos;
-    const p = await seal({ a: +pos.lat.toFixed(5), o: +pos.lng.toFixed(5), c: Math.round(pos.acc || 0), t: pos.t }, true);
+    const id = run; state.sent = Date.now(); at = pos; stamp = Math.max(pos.t, stamp + 1); // 같은 자리를 다시 보내도(계속 보내기를 켜거나 끌 때) 받는 쪽이 새 글로 알게 한다
+    const p = await seal({ a: +pos.lat.toFixed(5), o: +pos.lng.toFixed(5), c: Math.round(pos.acc || 0), t: stamp, ...(state.keep && { k: 1 }), ...(state.cell && { b: Math.round(state.cell * 100) }) }, true);
     if (id === run) { last = p; links.forEach(l => l.send(p)); tell(); }
   }
   /** 화면을 끄면 쉬고 다시 켜면 이어 붙인다 */
